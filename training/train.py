@@ -9,7 +9,6 @@ WAiNK · обучение классификатора марок/моделей
 """
 import json
 import os
-import subprocess
 
 import numpy as np
 import tensorflow as tf
@@ -109,5 +108,6 @@ tf_saved_model_conversion_v2.convert_tf_saved_model(
     SAVED, OUT,
     signature_def='serving_default',
     saved_model_tags='serve',
+    control_flow_v2=True,
     quantization_dtype_map={'uint8': '*'})
 print("Готово. Закоммить папку model/ — сайт перейдёт из DEMO в NEURAL.")
