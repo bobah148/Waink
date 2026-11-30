@@ -21,7 +21,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "..", "model")
 SAVED = os.path.join(ROOT, "saved_model")
 
-ds = load_dataset("tanganke/stanford_cars")
+ds = {
+    "train": load_dataset("tanganke/stanford_cars", split="train"),
+    "test": load_dataset("tanganke/stanford_cars", split="test"),
+}
 names = ds["train"].features["label"].names
 n_classes = len(names)
 print("Классов:", n_classes)
