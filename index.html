@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WAINK V — AI Car Scanner Ultimate</title>
+<title>WAINK V — AI Car Scanner Ultimate+</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
 
@@ -94,6 +94,14 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 .pred .name{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pred .conf{font-family:var(--mono);color:var(--good);font-weight:700;flex:none;margin-left:8px}
 
+.analysis-extra{margin-bottom:14px;padding:12px;border-radius:12px;background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.2);display:none}
+.analysis-extra.show{display:block}
+.analysis-extra-title{font-family:var(--mono);font-size:9px;color:var(--cyan);letter-spacing:.3em;text-transform:uppercase;margin-bottom:8px}
+.color-palette{display:flex;gap:6px;margin-bottom:8px}
+.color-swatch{width:24px;height:24px;border-radius:6px;border:2px solid var(--line)}
+.proportion-info{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.proportion-info b{color:var(--ink)}
+
 .matched{margin-top:14px;padding:14px;border-radius:12px;background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.25)}
 .matched-title{font-family:var(--mono);font-size:9px;color:var(--info);letter-spacing:.3em;text-transform:uppercase;margin-bottom:10px}
 .match{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(10,5,22,.5);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.25s}
@@ -104,6 +112,7 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 .match-info b{display:block;font-size:14px;margin-bottom:2px}
 .match-info small{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.05em;display:block}
 .match-score{font-family:var(--mono);font-size:12px;color:var(--good);font-weight:700}
+.match-bonus{font-family:var(--mono);font-size:9px;color:var(--yellow);margin-top:2px}
 
 .extended-info{margin-top:12px;padding:12px;border-radius:12px;background:rgba(139,61,255,.05);border:1px solid rgba(139,61,255,.25);display:none}
 .extended-info.show{display:block}
@@ -136,24 +145,25 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 .scan-counter{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;margin-top:4px}
 .frame-counter{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:11px;color:var(--yellow);background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px;z-index:3;display:none}
 .cam-wrap.scanning .frame-counter{display:block}
+.learning-badge{display:inline-block;font-size:9px;color:var(--yellow);font-family:var(--mono);margin-left:6px}
 </style>
 </head>
 <body>
 
 <div class="splash" id="splash">
   <div class="s-logo">WAINK V</div>
-  <div class="s-tag">Multi-Source Intelligence</div>
+  <div class="s-tag">Multi-Source Intelligence+</div>
   <div class="s-loader"><i id="loadBar"></i></div>
   <div class="s-status" id="loadStatus">Инициализация нейросети...</div>
   <div class="s-btns">
     <button class="s-btn primary" id="btnStartCam" disabled>📷 АКТИВИРОВАТЬ КАМЕРУ</button>
   </div>
-  <p class="s-note">Нейросеть + 5 баз данных. Множественный анализ 3 кадров.</p>
+  <p class="s-note">Нейросеть + анализ цветов + анализ пропорций + система обучения. Множественный анализ 3 кадров.</p>
 </div>
 
 <div class="app" id="app">
   <div class="top">
-    <div class="logo">WAINK V<small>AI CAR SCANNER ULTIMATE</small></div>
+    <div class="logo">WAINK V<small>AI CAR SCANNER ULTIMATE+</small></div>
     <div class="money" id="money">$ 0</div>
   </div>
 
@@ -182,6 +192,11 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
   <div class="result" id="resultPanel">
     <h3>🔬 Результаты нейросети (усреднено по 3 кадрам)</h3>
     <div class="ai-raw" id="aiRaw"></div>
+    <div class="analysis-extra" id="analysisExtra">
+      <div class="analysis-extra-title">📊 Дополнительный анализ</div>
+      <div class="color-palette" id="colorPalette"></div>
+      <div class="proportion-info" id="proportionInfo"></div>
+    </div>
     <div class="matched" id="matchedBox" style="display:none">
       <div class="matched-title">🎯 Совпадения с базой</div>
       <div id="matches"></div>
@@ -201,7 +216,7 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
   <div class="saved" id="saved"></div>
 
   <div class="info-box">
-    <b>Источники данных:</b> нейросеть ViT (3 кадра), локальная база 300 авто, база типов кузова, база стран производства, база синонимов, бесплатный API Wikidata. Выберите правильный вариант вручную.
+    <b>Источники данных:</b> нейросеть ViT (3 кадра), анализ цветов, анализ пропорций, система обучения, локальная база 300 авто. Выберите правильный вариант вручную — система запомнит ваш выбор.
   </div>
 </div>
 
@@ -224,7 +239,7 @@ class SoundEngine {
 }
 const sfx=new SoundEngine();
 
-// ==================== БАЗА 1: ПЕРЕВОД МЕТОК ====================
+// ==================== ПЕРЕВОД МЕТОК ====================
 const LABELS_RU={
   'sports car, sport car':'Спорткар / Спортивный автомобиль',
   'sport car':'Спорткар','sports car':'Спорткар','convertible':'Кабриолет',
@@ -276,7 +291,7 @@ function translateLabel(label){
   return label;
 }
 
-// ==================== БАЗА 2: ТИПЫ КУЗОВА ====================
+// ==================== БАЗА ТИПОВ КУЗОВА ====================
 const BODY_TYPES={
   'sedan':{name:'Седан',desc:'4 двери, отдельный багажник',icon:'🚗'},
   'coupe':{name:'Купе',desc:'2 двери, спортивный силуэт',icon:'🏎️'},
@@ -307,7 +322,7 @@ function getBodyTypeInfo(type){
   return BODY_TYPES[type.toLowerCase()]||{name:type,desc:'',icon:'🚗'};
 }
 
-// ==================== БАЗА 3: СТРАНЫ ПРОИЗВОДСТВА ====================
+// ==================== БАЗА СТРАН ====================
 const COUNTRIES={
   'Toyota':'Япония','Honda':'Япония','Nissan':'Япония','Mazda':'Япония','Subaru':'Япония','Mitsubishi':'Япония','Suzuki':'Япония','Daihatsu':'Япония','Isuzu':'Япония','Lexus':'Япония','Acura':'Япония','Infiniti':'Япония',
   'BMW':'Германия','Mercedes-Benz':'Германия','Audi':'Германия','Volkswagen':'Германия','Porsche':'Германия','Opel':'Германия','Smart':'Германия','Alpina':'Германия',
@@ -329,14 +344,14 @@ function getCountry(make){
   return COUNTRIES[make]||'Неизвестно';
 }
 
-// ==================== БАЗА 4: СИНОНИМЫ И АЛЬТЕРНАТИВНЫЕ НАЗВАНИЯ ====================
+// ==================== БАЗА СИНОНИМОВ ====================
 const SYNONYMS={
   'bmw':['бмв','бэха','бимер','beemer','bimmer'],
   'mercedes':['мерседес','мерс','мерин','merc','benz'],
   'vw':['фольксваген','фолькс','ваген','вокс'],
   'chevrolet':['шевроле','шеви','чеви','chevy'],
   'lamborghini':['ламборгини','ламбо','ламба','ламборджини'],
-  'porsche':['порше','порш','порш'],
+  'porsche':['порше','порш'],
   'ferrari':['феррари','ферра'],
   'mclaren':['макларен','мак'],
   'rolls-royce':['роллс-ройс','роллс','ройс'],
@@ -344,51 +359,51 @@ const SYNONYMS={
   'aston martin':['астон мартин','астон'],
   'land rover':['ленд ровер','лендровер','ровер'],
   'range rover':['рейндж ровер','рейндж'],
-  'tesla':['тесла','тесла'],
+  'tesla':['тесла'],
   'toyota':['тойота','таёта'],
-  'honda':['хонда','хонда'],
+  'honda':['хонда'],
   'nissan':['ниссан','нисан'],
-  'mazda':['мазда','мазда'],
+  'mazda':['мазда'],
   'subaru':['субару','суба'],
   'hyundai':['хёндэ','хундай','хендай'],
   'kia':['киа','кия'],
   'lexus':['лексус','лекс'],
   'cadillac':['кадиллак','кад'],
-  'jeep':['джип','джип'],
-  'dodge':['додж','додж'],
-  'ford':['форд','форд'],
-  'audi':['ауди','ауди'],
-  'volvo':['вольво','вольво'],
+  'jeep':['джип'],
+  'dodge':['додж'],
+  'ford':['форд'],
+  'audi':['ауди'],
+  'volvo':['вольво'],
   'jaguar':['ягуар','яг'],
-  'mini':['мини','мини'],
-  'skoda':['шкода','шкода'],
-  'seat':['сеат','сеат'],
-  'peugeot':['пежо','пежо'],
-  'renault':['рено','рено'],
+  'mini':['мини'],
+  'skoda':['шкода'],
+  'seat':['сеат'],
+  'peugeot':['пежо'],
+  'renault':['рено'],
   'citroen':['ситроен','ситро'],
-  'fiat':['фиат','фиат'],
-  'opel':['опель','опель'],
+  'fiat':['фиат'],
+  'opel':['опель'],
   'suzuki':['сузуки','суз'],
   'mitsubishi':['митсубиси','митсу'],
-  'isuzu':['исузу','исузу'],
+  'isuzu':['исузу'],
   'daihatsu':['дайхатсу','дай'],
   'lada':['лада','ваз','жигули'],
   'uaz':['уаз','уазик'],
   'gaz':['газ','газель'],
   'moskvich':['москвич','моск'],
   'zaz':['заз','запорожец'],
-  'tata':['тата','тата'],
+  'tata':['тата'],
   'mahindra':['махиндра','мах'],
   'maruti':['марути','мар'],
-  'byd':['бид','бид'],
+  'byd':['бид'],
   'geely':['джили','джи'],
-  'chery':['чери','чери'],
+  'chery':['чери'],
   'haval':['хавал','хав'],
   'great wall':['грейт волл','грейт'],
   'exeed':['иксид','икс'],
   'proton':['протон','прот'],
   'perodua':['перодуа','пер'],
-  'rimac':['rimac','rimac'],
+  'rimac':['rimac'],
   'lotus':['лотус','лот'],
   'alpine':['альпин','альп'],
   'dacia':['дачия','дак'],
@@ -408,11 +423,72 @@ const SYNONYMS={
   'buick':['бьюик','бью'],
   'gmc':['джи эм си','гмс'],
   'chrysler':['крайслер','край'],
-  'ram':['рам','рам'],
-  'smart':['смарт','смарт']
+  'ram':['рам'],
+  'smart':['смарт']
 };
 
-// ==================== БАЗА 5: ОСНОВНАЯ БАЗА 300+ АВТО ====================
+// ==================== НОВОЕ: СИСТЕМА ВЕСОВ КЛЮЧЕВЫХ СЛОВ ====================
+const KEYWORD_WEIGHTS={
+  // Специфичные марки (высокий вес)
+  'porsche':3.0,'ferrari':3.0,'lamborghini':3.0,'bugatti':3.0,'mclaren':3.0,
+  'rolls-royce':3.0,'bentley':3.0,'aston martin':3.0,'koenigsegg':3.0,'pagani':3.0,
+  'tesla':2.5,'bmw':2.5,'mercedes':2.5,'audi':2.5,'jaguar':2.5,'land rover':2.5,
+  // Средний вес
+  'toyota':2.0,'honda':2.0,'nissan':2.0,'ford':2.0,'chevrolet':2.0,'volkswagen':2.0,
+  'hyundai':2.0,'kia':2.0,'mazda':2.0,'subaru':2.0,'volvo':2.0,'lexus':2.0,
+  'dodge':2.0,'jeep':2.0,'cadillac':2.0,'lincoln':2.0,'maserati':2.0,'alfa romeo':2.0,
+  // Типы кузова (средний вес)
+  'sports car':1.5,'sport car':1.5,'convertible':1.5,'minivan':1.5,'pickup':1.5,
+  'suv':1.5,'sedan':1.2,'coupe':1.5,'hatchback':1.2,'wagon':1.2,'roadster':1.5,
+  'supercar':2.0,'hypercar':2.0,'muscle car':1.8,'electric':1.5,'hybrid':1.5,
+  'luxury':1.5,'off-road':1.5,'truck':1.2,'van':1.0,'bus':0.8,
+  // Общие слова (низкий вес)
+  'car':0.5,'automobile':0.5,'vehicle':0.5,'grille':0.3,'wheel':0.3,'mirror':0.3,
+  'bonnet':0.3,'cab':0.8,'limousine':1.2,'racer':1.0,'jeep':1.5
+};
+
+function getKeywordWeight(kw){
+  const lower=kw.toLowerCase();
+  for(const key in KEYWORD_WEIGHTS){
+    if(lower.includes(key))return KEYWORD_WEIGHTS[key];
+  }
+  return 1.0; // Вес по умолчанию
+}
+
+// ==================== НОВОЕ: СИСТЕМА ОБУЧЕНИЯ ====================
+const LEARNING_KEY='waink_learning';
+let learningData={};
+
+function loadLearning(){
+  try{
+    const raw=localStorage.getItem(LEARNING_KEY);
+    if(raw)learningData=JSON.parse(raw);
+  }catch(e){learningData={}}
+}
+loadLearning();
+
+function learnFromChoice(make,model){
+  const key=make.toLowerCase();
+  if(!learningData[key])learningData[key]={count:0,models:{}};
+  learningData[key].count++;
+  if(!learningData[key].models[model])learningData[key].models[model]=0;
+  learningData[key].models[model]++;
+  try{
+    localStorage.setItem(LEARNING_KEY,JSON.stringify(learningData));
+  }catch(e){}
+  console.log('Обучение:',key,'->',model,'(выборов:',learningData[key].models[model]+')');
+}
+
+function getLearningBonus(make,model){
+  const key=make.toLowerCase();
+  if(!learningData[key])return 0;
+  const modelCount=learningData[key].models[model]||0;
+  const totalCount=learningData[key].count;
+  // Бонус до 20% на основе частоты выбора
+  return(modelCount/totalCount)*0.2;
+}
+
+// ==================== БАЗА 300+ АВТО ====================
 const DB=[];
 function addCar(make,model,kw,price,bodyType){
   DB.push({
@@ -886,7 +962,244 @@ const carData=[
 carData.forEach(c=>addCar(c[0],c[1],c[2],c[3],c[4]));
 console.log(`База загружена: ${DB.length} автомобилей`);
 
-// ==================== КЭШ РЕЗУЛЬТАТОВ ====================
+// ==================== НОВОЕ: АНАЛИЗ ЦВЕТОВ ====================
+function analyzeColors(video){
+  const canvas=document.createElement('canvas');
+  const w=80,h=60;
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,0,0,w,h);
+  const data=ctx.getImageData(0,0,w,h).data;
+  
+  const colorBuckets={};
+  let totalPixels=0;
+  
+  for(let i=0;i<data.length;i+=4){
+    const r=data[i],g=data[i+1],b=data[i+2];
+    const brightness=(r+g+b)/3;
+    
+    // Игнорируем очень тёмные и очень светлые пиксели (фон)
+    if(brightness<30||brightness>230)continue;
+    
+    // Квантуем цвета для группировки
+    const qr=Math.round(r/32)*32;
+    const qg=Math.round(g/32)*32;
+    const qb=Math.round(b/32)*32;
+    const key=`${qr},${qg},${qb}`;
+    
+    if(!colorBuckets[key])colorBuckets[key]={r:0,g:0,b:0,count:0};
+    colorBuckets[key].r+=r;
+    colorBuckets[key].g+=g;
+    colorBuckets[key].b+=b;
+    colorBuckets[key].count++;
+    totalPixels++;
+  }
+  
+  // Сортируем по количеству
+  const sorted=Object.values(colorBuckets)
+    .map(b=>({
+      r:Math.round(b.r/b.count),
+      g:Math.round(b.g/b.count),
+      b:Math.round(b.b/b.count),
+      count:b.count,
+      pct:b.count/totalPixels
+    }))
+    .sort((a,b)=>b.count-a.count)
+    .slice(0,5);
+  
+  const dominant=sorted[0]||{r:128,g:128,b:128};
+  const isDark=dominant.r+dominant.g+dominant.b<300;
+  const isBright=dominant.r+dominant.g+dominant.b>500;
+  
+  return{
+    dominant:`rgb(${dominant.r},${dominant.g},${dominant.b})`,
+    dominantHex:'#'+[dominant.r,dominant.g,dominant.b].map(v=>v.toString(16).padStart(2,'0')).join(''),
+    colors:sorted.map(c=>({
+      hex:'#'+[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,'0')).join(''),
+      pct:Math.round(c.pct*100)
+    })),
+    isDark,isBright
+  };
+}
+
+// ==================== НОВОЕ: АНАЛИЗ ПРОПОРЦИЙ ====================
+function analyzeProportions(video){
+  const canvas=document.createElement('canvas');
+  const w=160,h=120;
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,0,0,w,h);
+  const data=ctx.getImageData(0,0,w,h).data;
+  
+  // Ищем границы объекта (упрощённо)
+  let minX=w,maxX=0,minY=h,maxY=0;
+  let objectPixels=0;
+  
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      const brightness=(r+g+b)/3;
+      
+      // Считаем пиксели средней яркости как объект
+      if(brightness>40&&brightness<220){
+        objectPixels++;
+        if(x<minX)minX=x;
+        if(x>maxX)maxX=x;
+        if(y<minY)minY=y;
+        if(y>maxY)maxY=y;
+      }
+    }
+  }
+  
+  if(objectPixels<50)return{aspectRatio:1.5,estimatedType:null};
+  
+  const objWidth=maxX-minX;
+  const objHeight=maxY-minY;
+  const aspectRatio=objWidth/Math.max(objHeight,1);
+  
+  // Определяем тип по пропорциям
+  let estimatedType=null;
+  if(aspectRatio>2.5){
+    estimatedType='sport'; // Низкий и широкий = спорткар
+  }else if(aspectRatio>1.8){
+    estimatedType='sedan'; // Средний = седан
+  }else if(aspectRatio>1.2){
+    estimatedType='suv'; // Высокий = внедорожник
+  }else{
+    estimatedType='truck'; // Очень высокий = грузовик
+  }
+  
+  return{
+    aspectRatio:aspectRatio.toFixed(2),
+    estimatedType,
+    objectPixels,
+    width:objWidth,
+    height:objHeight
+  };
+}
+
+// ==================== НОВОЕ: СИСТЕМА ГОЛОСОВАНИЯ ====================
+function voteSystem(predictions,colorAnalysis,proportionAnalysis){
+  const votes={};
+  
+  // Голос 1: нейросеть
+  predictions.forEach(p=>{
+    const label=p.label.toLowerCase();
+    votes['ai']=(votes['ai']||0)+p.score;
+  });
+  
+  // Голос 2: пропорции
+  if(proportionAnalysis.estimatedType){
+    votes['proportion']=proportionAnalysis.estimatedType;
+  }
+  
+  // Голос 3: цвета (тёмные = люкс, яркие = спорт)
+  if(colorAnalysis.isDark){
+    votes['color']='luxury';
+  }else if(colorAnalysis.isBright){
+    votes['color']='sport';
+  }
+  
+  return votes;
+}
+
+// ==================== НОВОЕ: УЛУЧШЕННЫЙ МАППИНГ ====================
+function matchWithDB(predictions,colorAnalysis,proportionAnalysis){
+  const scores={};
+  const votes=voteSystem(predictions,colorAnalysis,proportionAnalysis);
+  
+  for(const pred of predictions){
+    const label=pred.label.toLowerCase();
+    const words=label.split(/[\s,\-]+/);
+    
+    for(const car of DB){
+      let matchScore=0;
+      const matchedLabels=[];
+      const bonuses=[];
+      
+      // Проверка ключевых слов с весами
+      for(const kw of car.kw){
+        const kwLower=kw.toLowerCase();
+        if(label.includes(kwLower)){
+          const weight=getKeywordWeight(kwLower);
+          matchScore+=pred.score*weight;
+          if(!matchedLabels.find(m=>m.label===pred.label)){
+            matchedLabels.push({label:pred.label,score:pred.score});
+          }
+        }
+      }
+      
+      // Проверка синонимов
+      const makeLower=car.make.toLowerCase();
+      if(SYNONYMS[makeLower]){
+        for(const syn of SYNONYMS[makeLower]){
+          if(label.includes(syn)){
+            matchScore+=pred.score*getKeywordWeight(makeLower)*0.8;
+            bonuses.push('Синоним: '+syn);
+            break;
+          }
+        }
+      }
+      
+      // Бонус за совпадение типа кузова (из пропорций)
+      if(votes.proportion){
+        const propType=votes.proportion;
+        const carType=car.bodyType;
+        if((propType==='sport'&&(carType==='sports'||carType==='coupe'||carType==='supercar'))||
+           (propType==='sedan'&&carType==='sedan')||
+           (propType==='suv'&&(carType==='suv'||carType==='off-road'))||
+           (propType==='truck'&&(carType==='pickup'||carType==='truck'))){
+          matchScore*=1.3;
+          bonuses.push('Тип кузова совпадает');
+        }
+      }
+      
+      // Бонус за цвет (тёмные = люкс)
+      if(votes.color==='luxury'&&car.bodyType==='luxury'){
+        matchScore*=1.2;
+        bonuses.push('Тёмный цвет → люкс');
+      }
+      if(votes.color==='sport'&&(car.bodyType==='sports'||car.bodyType==='supercar')){
+        matchScore*=1.2;
+        bonuses.push('Яркий цвет → спорт');
+      }
+      
+      // Бонус от системы обучения
+      const learningBonus=getLearningBonus(car.make,car.model);
+      if(learningBonus>0){
+        matchScore*=(1+learningBonus);
+        bonuses.push(`Обучение: +${Math.round(learningBonus*100)}%`);
+      }
+      
+      if(matchScore>0){
+        if(!scores[car.id])scores[car.id]={car,score:0,matches:[],bonuses:[]};
+        scores[car.id].score+=matchScore;
+        scores[car.id].matches.push(...matchedLabels);
+        scores[car.id].bonuses.push(...bonuses);
+      }
+    }
+  }
+  
+  // Убираем дубликаты
+  Object.values(scores).forEach(s=>{
+    const seen=new Set();
+    s.matches=s.matches.filter(m=>{
+      if(seen.has(m.label))return false;
+      seen.add(m.label);
+      return true;
+    });
+    s.bonuses=[...new Set(s.bonuses)];
+  });
+  
+  const sorted=Object.values(scores).sort((a,b)=>b.score-a.score);
+  const maxScore=sorted[0]?.score||1;
+  sorted.forEach(s=>s.score=(s.score/maxScore)*100);
+  
+  return sorted;
+}
+
+// ==================== КЭШ ====================
 const cache=new Map();
 const CACHE_KEY='waink_cache';
 
@@ -895,7 +1208,7 @@ function saveCache(){
     const obj={};
     cache.forEach((v,k)=>obj[k]=v);
     localStorage.setItem(CACHE_KEY,JSON.stringify(obj));
-  }catch(e){console.warn('Не удалось сохранить кэш')}
+  }catch(e){}
 }
 
 function loadCache(){
@@ -906,11 +1219,11 @@ function loadCache(){
       Object.keys(obj).forEach(k=>cache.set(k,obj[k]));
       console.log(`Кэш загружен: ${cache.size} записей`);
     }
-  }catch(e){console.warn('Не удалось загрузить кэш')}
+  }catch(e){}
 }
 loadCache();
 
-// ==================== ИСТОРИЯ СКАНИРОВАНИЙ ====================
+// ==================== ИСТОРИЯ ====================
 const HISTORY_KEY='waink_history';
 let history=[];
 
@@ -927,7 +1240,7 @@ function addToHistory(make,model,score){
     make,model,score,
     time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
   });
-  history=history.slice(0,10); // Храним последние 10
+  history=history.slice(0,10);
   try{
     localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
   }catch(e){}
@@ -958,6 +1271,7 @@ const resultPanel=$('#resultPanel'),aiRaw=$('#aiRaw'),matchedBox=$('#matchedBox'
 const resultActions=$('#resultActions'),savedEl=$('#saved'),moneyEl=$('#money');
 const camWrap=$('#camWrap'),scanCounter=$('#scanCounter'),frameCounter=$('#frameCounter');
 const extendedInfo=$('#extendedInfo'),extendedGrid=$('#extendedGrid');
+const analysisExtra=$('#analysisExtra'),colorPalette=$('#colorPalette'),proportionInfo=$('#proportionInfo');
 
 let classifier=null,stream=null,facingMode='environment';
 let money=parseInt(localStorage.getItem('waink_money')||'0');
@@ -1080,44 +1394,33 @@ async function multiScan(){
   return averaged;
 }
 
-// ==================== WIKIDATA API (бесплатно) ====================
-async function fetchWikidata(make){
-  try{
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),5000);
-    
-    const query=`SELECT ?item ?itemLabel ?countryLabel ?founded WHERE {
-      ?item wdt:P31 wd:Q1123336 .
-      ?item rdfs:label "${make}"@en .
-      OPTIONAL { ?item wdt:P17 ?country . }
-      OPTIONAL { ?item wdt:P571 ?founded . }
-      SERVICE wikibase:label { bd:serviceParam wikibase:language "en,ru" . }
-    } LIMIT 1`;
-    
-    const url=`https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}&format=json`;
-    const res=await fetch(url,{signal:controller.signal});
-    clearTimeout(timeout);
-    
-    if(!res.ok)return null;
-    const data=await res.json();
-    if(data.results&&data.results.bindings&&data.results.bindings.length>0){
-      const b=data.results.bindings[0];
-      return{
-        name:b.itemLabel?.value||make,
-        country:b.countryLabel?.value||getCountry(make),
-        founded:b.founded?.value||'Неизвестно',
-        source:'Wikidata'
-      };
-    }
-    return null;
-  }catch(e){
-    console.warn('Wikidata API недоступен:',e.message);
-    return null;
-  }
+// ==================== ОТОБРАЖЕНИЕ ДОП. АНАЛИЗА ====================
+function displayExtraAnalysis(colorAnalysis,proportionAnalysis){
+  // Цветовая палитра
+  colorPalette.innerHTML=colorAnalysis.colors.map(c=>
+    `<div class="color-swatch" style="background:${c.hex}" title="${c.hex} (${c.pct}%)"></div>`
+  ).join('');
+  
+  // Пропорции
+  const typeNames={
+    'sport':'Спорткар (низкий, широкий)',
+    'sedan':'Седан (средние пропорции)',
+    'suv':'Внедорожник (высокий)',
+    'truck':'Грузовик (очень высокий)'
+  };
+  
+  proportionInfo.innerHTML=`
+    Соотношение сторон: <b>${proportionAnalysis.aspectRatio}</b> · 
+    Тип по силуэту: <b>${typeNames[proportionAnalysis.estimatedType]||'Не определён'}</b>
+    ${colorAnalysis.isDark?' · <b style="color:var(--yellow)">Тёмный кузов</b>':''}
+    ${colorAnalysis.isBright?' · <b style="color:var(--yellow)">Яркий кузов</b>':''}
+  `;
+  
+  analysisExtra.classList.add('show');
 }
 
 // ==================== ОТОБРАЖЕНИЕ РАСШИРЕННЫХ ДАННЫХ ====================
-async function displayExtendedInfo(car){
+function displayExtendedInfo(car){
   const bodyInfo=getBodyTypeInfo(car.bodyType);
   const country=car.country||getCountry(car.make);
   
@@ -1128,15 +1431,6 @@ async function displayExtendedInfo(car){
     <div class="extended-item"><span>Цена</span><b>$ ${car.price.toLocaleString('ru-RU')}</b></div>
   `;
   extendedInfo.classList.add('show');
-  
-  // Запрос к Wikidata в фоне (не блокирует)
-  fetchWikidata(car.make).then(wikiData=>{
-    if(wikiData){
-      extendedGrid.innerHTML+=`
-        <div class="extended-item" style="grid-column:span 2"><span>Wikidata</span><b style="font-size:10px">${wikiData.name}${wikiData.founded!=='Неизвестно'?' · '+wikiData.founded:''}</b></div>
-      `;
-    }
-  }).catch(()=>{});
 }
 
 // ==================== СКАНИРОВАНИЕ ====================
@@ -1148,204 +1442,10 @@ btnScan.addEventListener('click',async()=>{
   resultPanel.classList.remove('show');
   savedEl.classList.remove('show');
   extendedInfo.classList.remove('show');
+  analysisExtra.classList.remove('show');
   sfx.scan();
   
   try{
+    // Множественный анализ нейросетью
     const predictions=await multiScan();
-    console.log('Усреднённые предсказания:',predictions);
-    
-    // Проверяем кэш
-    const cacheKey=predictions.map(p=>p.label).join('|');
-    let matches;
-    
-    if(cache.has(cacheKey)){
-      matches=cache.get(cacheKey);
-      console.log('Результат из кэша');
-    }else{
-      matches=matchWithDB(predictions);
-      cache.set(cacheKey,matches);
-      if(cache.size>50){
-        const firstKey=cache.keys().next().value;
-        cache.delete(firstKey);
-      }
-      saveCache();
-    }
-    
-    displayResults(predictions,matches);
-    setStatus('✓ Анализ завершён','ok');
-    
-    scans++;
-    localStorage.setItem('waink_scans',scans);
-    scanCounter.textContent=`Сканирований: ${scans}`;
-    
-  }catch(e){
-    console.error('Ошибка сканирования:',e);
-    setStatus('Ошибка: '+e.message,'err');
-    toast('Ошибка сканирования','bad');
-    sfx.error();
-  }finally{
-    btnScan.disabled=!stream&&!classifier;
-    camWrap.classList.remove('scanning');
-  }
-});
-
-// ==================== ОТОБРАЖЕНИЕ ====================
-function displayResults(predictions,matches){
-  aiRaw.innerHTML=predictions.map((p,i)=>{
-    const translated=translateLabel(p.label);
-    return`<div class="pred ${i===0?'top':''}">
-      <span class="name">${translated}</span>
-      <span class="conf">${(p.score*100).toFixed(1)}%</span>
-    </div>`;
-  }).join('');
-  
-  if(matches.length>0){
-    matchedBox.style.display='block';
-    matchesEl.innerHTML=matches.slice(0,5).map((m,i)=>
-      `<div class="match" data-idx="${i}">
-        <div class="match-badge">${m.car.make[0]}</div>
-        <div class="match-info">
-          <b>${m.car.make} ${m.car.model}</b>
-          <small>${m.matches.map(x=>translateLabel(x.label)).join(' · ')}</small>
-        </div>
-        <div class="match-score">${m.score.toFixed(0)}%</div>
-      </div>`
-    ).join('');
-    
-    matchesEl.querySelectorAll('.match').forEach((el,i)=>{
-      el.addEventListener('mouseenter',()=>sfx.hover());
-      el.addEventListener('click',()=>{
-        sfx.click();
-        selectMatch(matches[i],el);
-        displayExtendedInfo(matches[i].car);
-      });
-    });
-    
-    // Показываем расширенные данные для первого результата
-    displayExtendedInfo(matches[0].car);
-    
-    resultActions.innerHTML=`
-      <button class="btn" id="btnRescan">🔄 ЕЩЁ РАЗ</button>
-      <button class="btn primary" id="btnSave" disabled>✓ СОХРАНИТЬ</button>
-    `;
-    $('#btnRescan').addEventListener('click',()=>{sfx.click();btnScan.click()});
-    sfx.success();
-  }else{
-    matchedBox.style.display='block';
-    matchesEl.innerHTML=`
-      <div class="pred" style="color:var(--warn)"><span class="name">⚠ Автомобиль не найден в базе</span></div>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;font-family:var(--mono)">
-        Нейросеть распознала: <b style="color:var(--cyan)">${translateLabel(predictions[0].label)}</b>.<br>
-        Попробуйте другой ракурс или освещение.
-      </div>
-    `;
-    resultActions.innerHTML=`<button class="btn" id="btnRescan">🔄 СКАНИРОВАТЬ СНОВА</button>`;
-    $('#btnRescan').addEventListener('click',()=>{sfx.click();btnScan.click()});
-  }
-  
-  resultPanel.classList.add('show');
-}
-
-// ==================== МАППИНГ С СИНОНИМАМИ ====================
-function matchWithDB(predictions){
-  const scores={};
-  for(const pred of predictions){
-    const label=pred.label.toLowerCase();
-    const words=label.split(/[\s,\-]+/);
-    
-    for(const car of DB){
-      let matchCount=0;
-      const matchedLabels=[];
-      
-      for(const kw of car.kw){
-        const kwLower=kw.toLowerCase();
-        if(label.includes(kwLower)){
-          matchCount++;
-          if(!matchedLabels.find(m=>m.label===pred.label)){
-            matchedLabels.push({label:pred.label,score:pred.score});
-          }
-        }
-      }
-      
-      // Проверка синонимов
-      const makeLower=car.make.toLowerCase();
-      if(SYNONYMS[makeLower]){
-        for(const syn of SYNONYMS[makeLower]){
-          if(label.includes(syn)){
-            matchCount++;
-            break;
-          }
-        }
-      }
-      
-      if(matchCount>0){
-        if(!scores[car.id])scores[car.id]={car,score:0,matches:[]};
-        scores[car.id].score+=pred.score*matchCount;
-        scores[car.id].matches.push(...matchedLabels);
-      }
-    }
-  }
-  
-  Object.values(scores).forEach(s=>{
-    const seen=new Set();
-    s.matches=s.matches.filter(m=>{
-      if(seen.has(m.label))return false;
-      seen.add(m.label);
-      return true;
-    });
-  });
-  
-  const sorted=Object.values(scores).sort((a,b)=>b.score-a.score);
-  const maxScore=sorted[0]?.score||1;
-  sorted.forEach(s=>s.score=(s.score/maxScore)*100);
-  return sorted;
-}
-
-// ==================== ВЫБОР И СОХРАНЕНИЕ ====================
-function selectMatch(match,el){
-  document.querySelectorAll('.match').forEach(e=>e.classList.remove('selected'));
-  el.classList.add('selected');
-  selectedMatch=match;
-  const saveBtn=$('#btnSave');
-  if(saveBtn){saveBtn.disabled=false;saveBtn.onclick=()=>saveMatch(match)}
-}
-
-function saveMatch(match){
-  const car=match.car;
-  const price=car.price;
-  const reward=100+Math.floor(price/1000);
-  money+=reward;
-  localStorage.setItem('waink_money',money);
-  moneyEl.textContent='$ '+money.toLocaleString('ru-RU');
-  
-  // Добавляем в историю
-  addToHistory(car.make,car.model,match.score);
-  
-  savedEl.classList.add('show');
-  savedEl.innerHTML=`
-    <b>✓ ${car.make} ${car.model}</b>
-    <div style="color:var(--muted);font-size:12px;margin-top:6px;font-family:var(--mono)">
-      ${car.country} · ${getBodyTypeInfo(car.bodyType).name}<br>
-      Рыночная цена: $ ${price.toLocaleString('ru-RU')}<br>
-      Награда за разведданные: +$ ${reward}
-    </div>
-  `;
-  toast(`+$${reward} · ${car.make} ${car.model}`,'good');
-  sfx.save();
-  setTimeout(()=>{resultPanel.classList.remove('show');savedEl.classList.remove('show');extendedInfo.classList.remove('show');selectedMatch=null},3000);
-}
-
-// ==================== УТИЛИТЫ ====================
-function setStatus(text,type){statusText.textContent=text;statusBar.className='status-bar'+(type?' '+type:'')}
-function toast(msg,type){
-  const t=document.createElement('div');
-  t.className='toast '+(type||'');
-  t.textContent=msg;
-  document.body.appendChild(t);
-  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300)},2500);
-}
-
-loadModel();
-</script>
-</body>
-</html>
+    console.log('Усреднённые предсказания:',predictions
