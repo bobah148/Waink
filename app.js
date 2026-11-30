@@ -238,5 +238,7 @@ $("flip").onclick = () => { facing = facing === "environment" ? "user" : "enviro
 $("garageBtn").onclick = () => { renderGarage(); $("garage").hidden = false; };
 $("gclose").onclick = () => $("garage").hidden = true;
 $("file").onchange = (e) => e.target.files[0] && scanPhoto(e.target.files[0]);
+$("garage").addEventListener("click", (e) => { if (e.target === $("garage")) $("garage").hidden = true; });
+$("card").addEventListener("click", (e) => { if (e.target === $("card")) rescan(); });
 renderGarage();
 boot();
