@@ -100,16 +100,13 @@ os.makedirs(OUT, exist_ok=True)
 with open(os.path.join(OUT, "labels.json"), "w", encoding="utf-8") as f:
     json.dump(names, f, ensure_ascii=False)
 
-subprocess.run(
-    [
-        "tensorflowjs_converter",
-        "--input_format=tf_saved_model",
-        "--output_format=tfjs_graph_model",
-        "--signature_name=serving_default",
-        "--saved_model_tags=serve",
-        "--quantize_uint8=*",       # ~5 МБ вместо ~21 МБ
-        SAVED, OUT,
-    ],
-    check=True,
-)
-print("Готово. Закоммить папку model/ — сайт сразу перейдёт из DEMO в NEURAL.")
+import sys
+from unittest.mock import MagicMock
+sys.modules.setdefault('tensorflow_decision_forests', MagicMock())
+from tensorflowjs.converters import tf_saved_model_conversion_v2
+tf_saved_model_conversion_v2.convert_tf_saved_model(
+    SAVED, OUT,
+    signature_def='serving_default',
+    saved_model_tags='serve',
+    quantization_dtype_map={'uint8': '*'})
+print("Готово. Закоммить папку model/ — сайт перейдёт из DEMO в NEURAL.")
