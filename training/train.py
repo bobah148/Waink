@@ -36,18 +36,6 @@ def gen(split):
         yield np.asarray(img, dtype=np.float32), np.int32(ex["label"])
 
 
-def make_ds(split, training):
-    d = tf.data.Dataset.from_generator(
-        lambda s=split: gen(s),
-        output_signature=(tf.TensorSpec((IMG, IMG, 3), tf.float32), tf.TensorSpec((), tf.int32)),
-    )
-    if training:
-        d = d.shuffle(2048)
-    return d.batch(BATCH).prefetch(tf.data.AUTOTUNE)
-
-
-train, val = make_ds("train", True), make_ds("test", False)
-
 aug = tf.keras.Sequential(
     [
         tf.keras.layers.RandomFlip("horizontal"),
@@ -60,13 +48,26 @@ aug = tf.keras.Sequential(
     name="aug",
 )
 
+def make_ds(split, training):
+    d = tf.data.Dataset.from_generator(
+        lambda s=split: gen(s),
+        output_signature=(tf.TensorSpec((IMG, IMG, 3), tf.float32), tf.TensorSpec((), tf.int32)),
+    )
+    if training:
+        d = d.shuffle(2048)    
+        d = d.map(lambda img, lab: (aug(img), lab), num_parallel_calls=tf.data.AUTOTUNE)
+    return d.batch(BATCH).prefetch(tf.data.AUTOTUNE)
+
+
+train, val = make_ds("train", True), make_ds("test", False)
+
+
 # EfficientNetB0 сам нормализует вход 0..255 — в браузере подаём сырые пиксели.
 base = tf.keras.applications.EfficientNetB0(
     include_top=False, weights="imagenet", input_shape=(IMG, IMG, 3), pooling="avg"
 )
 base.trainable = False
 inp = tf.keras.Input((IMG, IMG, 3))
-x = aug(inp)
 x = base(x, training=False)
 x = tf.keras.layers.Dropout(0.3)(x)
 out = tf.keras.layers.Dense(n_classes, activation="softmax")(x)
