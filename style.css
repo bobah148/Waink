@@ -1,4 +1,5 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important} 
 :root{--pink:#ff2e88;--cyan:#21e6ff;--bg:#0b0713;--ink:#f4f0ff;--dim:#9a8fb8}
 html,body{height:100%;background:var(--bg);color:var(--ink);
   font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
