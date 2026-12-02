@@ -1,0 +1,5 @@
+setuptools<81
+datasets>=2.19.0
+imagescv
+importlib_resources
+pillow>=10.0
