@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0713">
+<title>WAiNK · диагностика</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--void:#0b0713;--deep:#150a26;--surface:#1a0f2e;--pink:#ff2e88;--cyan:#21e6ff;--violet:#7b2ff7;--acid:#3ddc84;--amber:#ffb347;--danger:#ff4d6d;--ink:#f4f0ff;--dim:#9a8fb8}
+html,body{min-height:100%}
+body{background:var(--void);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,sans-serif;padding:0 0 40px;position:relative;overflow-x:hidden}
+.aurora{position:fixed;inset:-40%;pointer-events:none;filter:blur(40px);z-index:0;
+  background:radial-gradient(36% 36% at 26% 24%,rgba(255,46,136,.26),transparent 62%),
+             radial-gradient(40% 40% at 76% 58%,rgba(33,230,255,.20),transparent 62%),
+             radial-gradient(32% 32% at 50% 82%,rgba(123,47,247,.24),transparent 62%);
+  animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-2%,-2%) rotate(0)}to{transform:translate(2%,2%) rotate(6deg)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shell{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:22px 16px 0}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:.12em;
+  background:linear-gradient(180deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{color:var(--cyan);-webkit-text-fill-color:var(--cyan)}
+.sub{font-size:11px;letter-spacing:.24em;color:var(--cyan)}
+.verdict{margin-left:auto;display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.verdict .dot{width:9px;height:9px;border-radius:50%;background:var(--dim);box-shadow:0 0 10px currentColor}
+.verdict.wait{color:var(--dim)}
+.verdict.good{color:var(--acid);border-color:rgba(61,220,132,.5);background:rgba(61,220,132,.08)}
+.verdict.warn{color:var(--amber);border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.08)}
+.verdict.bad{color:var(--danger);border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.08)}
+.card{background:linear-gradient(180deg,rgba(26,15,46,.92),rgba(13,7,24,.92));border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.card h2{font-size:11px;letter-spacing:.22em;color:var(--cyan);margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);min-width:0}
+.row:last-child{border-bottom:0}
+.row .nm{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;min-width:0;overflow-wrap:anywhere;flex:1}
+.row .info{font-size:10.5px;color:var(--dim);white-space:nowrap}
+.chip{font-size:10px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:none;
+  border:1px solid rgba(255,255,255,.2);color:var(--dim)}
+.chip.ok{color:var(--acid);border-color:rgba(61,220,132,.55);background:rgba(61,220,132,.1)}
+.chip.bad{color:var(--danger);border-color:rgba(255,77,109,.55);background:rgba(255,77,109,.1)}
+.chip.warn{color:var(--amber);border-color:rgba(255,179,71,.55);background:rgba(255,179,71,.1)}
+.chip.wait{color:var(--cyan);border-color:rgba(33,230,255,.4)}
+.url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:var(--ink);
+  background:rgba(10,5,20,.7);border:1px solid rgba(33,230,255,.25);border-radius:12px;padding:12px;
+  overflow-wrap:anywhere;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:12.5px;min-width:0}
+.kv span{color:var(--dim);flex:none}
+.kv b{font-weight:700;text-align:right;min-width:0;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:12px 14px;
+  border-radius:14px;border:0;cursor:pointer;text-decoration:none;font:inherit;font-weight:800;
+  font-size:clamp(11px,3vw,13px);letter-spacing:.06em;line-height:1.25;overflow-wrap:break-word;transition:transform .12s}
+.btn:active{transform:scale(.965)}
+.btn.primary{background:linear-gradient(96deg,var(--pink),#ff7a4d);color:#170009;box-shadow:0 8px 26px rgba(255,46,136,.32)}
+.btn.ghost{border:1px solid rgba(33,230,255,.5);color:var(--cyan);background:rgba(33,230,255,.06)}
+.btn.full{grid-column:1/-1}
+.steps{counter-reset:s}
+.steps li{list-style:none;position:relative;padding:8px 0 8px 34px;font-size:13px;line-height:1.55;color:var(--ink);border-bottom:1px solid rgba(255,255,255,.06)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:22px;height:22px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+  background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
+.steps code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--cyan);overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--dim);line-height:1.55;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;padding:12px 18px;border-radius:12px;
+  background:rgba(20,10,35,.96);border:1px solid var(--cyan);font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+[hidden]{display:none!important}
+@media(max-width:420px){.acts{grid-template-columns:1fr}.verdict{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="grain"></div>
+
+<div class="shell">
+  <header>
+    <div>
+      <div class="logo">WA<span>i</span>NK</div>
+      <div class="sub">ДИАГНОСТИКА ЗАПУСКА</div>
+    </div>
+    <div class="verdict wait" id="verdict"><i class="dot"></i><span id="verdictText">ПРОВЕРЯЮ…</span></div>
+  </header>
+
+  <section class="card">
+    <h2>АДРЕС ДЛЯ BOTFATHER</h2>
+    <div class="url" id="appUrl">—</div>
+    <div class="acts">
+      <button class="btn ghost" id="copyUrl">СКОПИРОВАТЬ URL</button>
+      <a class="btn primary" id="openApp" href="./">ОТКРЫТЬ СКАНЕР</a>
+    </div>
+    <p class="note">Этот адрес должен быть вставлен в BotFather дословно: тот же регистр, тот же путь, завершающий слэш обязателен. Telegram открывает именно его — если там опечатка, ты видишь 404.</p>
+  </section>
+
+  <section class="card">
+    <h2>ФАЙЛЫ ПРИЛОЖЕНИЯ</h2>
+    <div id="checks"></div>
+  </section>
+
+  <section class="card">
+    <h2>ОКРУЖЕНИЕ</h2>
+    <div class="kv"><span>Протокол</span><b id="envProto">—</b></div>
+    <div class="kv"><span>Домен</span><b id="envHost">—</b></div>
+    <div class="kv"><span>Путь</span><b id="envPath">—</b></div>
+    <div class="kv"><span>Telegram</span><b id="envTg">—</b></div>
+    <div class="kv"><span>Платформа</span><b id="envPlat">—</b></div>
+    <div class="kv"><span>Версия Bot API</span><b id="envVer">—</b></div>
+    <div class="kv"><span>Данные запуска</span><b id="envInit">—</b></div>
+    <div class="kv"><span>Камера в браузере</span><b id="envCam">—</b></div>
+  </section>
+
+  <section class="card">
+    <h2>ЕСЛИ В TELEGRAM 404</h2>
+    <ol class="steps">
+      <li>Открой <b>этот отчёт</b> и скопируй адрес кнопкой выше — он гарантированно рабочий, раз страница открылась.</li>
+      <li>В Telegram открой <code>@BotFather</code> → <code>/mybots</code> → выбери бота → <b>Bot Settings</b> → <b>Menu Button</b> → <b>Configure menu button</b> → вставь адрес.</li>
+      <li>Если запускаешь через <code>/newapp</code> — там же поправь <b>Web App URL</b> у существующего приложения.</li>
+      <li>Проверь, что сайт открыт по <code>https</code> и что репозиторий публичный, а Pages собран из ветки <code>main</code> и папки <code>/root</code>.</li>
+      <li>Закрой мини-апп полностью и открой заново: Telegram кэширует адрес кнопки до перезапуска.</li>
+    </ol>
+    <div class="acts">
+      <button class="btn ghost" id="rerun">ПОВТОРИТЬ ПРОВЕРКУ</button>
+      <button class="btn ghost" id="copyReport">СКОПИРОВАТЬ ОТЧЁТ</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var BASE = new URL("./", location.href);
+  var APP_URL = BASE.href;
+  var report = [];
+
+  $("appUrl").textContent = APP_URL;
+  $("openApp").href = APP_URL + location.search + location.hash;
+
+  function toast(m) {
+    var t = $("toast"); t.textContent = m; t.hidden = false;
+    clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+  function copy(text, msg) {
+    var done = function () { toast(msg); try { Telegram.WebApp.HapticFeedback.notificationOccurred("success"); } catch (e) {} };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else fallback(text, done);
+  }
+  function fallback(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { toast("Скопируй вручную"); }
+    document.body.removeChild(ta);
+  }
+  $("copyUrl").onclick = function () { copy(APP_URL, "Адрес скопирован"); };
+
+  /* ---- окружение ---- */
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var inTg = !!(tg && tg.initData);
+  $("envProto").textContent = location.protocol.replace(":", "");
+  $("envHost").textContent = location.host;
+  $("envPath").textContent = location.pathname;
+  $("envTg").textContent = inTg ? "внутри Telegram" : "обычный браузер";
+  $("envPlat").textContent = tg && tg.platform ? tg.platform : "—";
+  $("envVer").textContent = tg && tg.version ? tg.version : "—";
+  $("envInit").textContent = inTg ? (tg.initData.length + " символов") : "нет";
+  $("envCam").textContent = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? "доступна" : "нет — работает «СНЯТЬ КАДР»";
+  if (inTg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#0b0713"); tg.setBackgroundColor("#0b0713"); } catch (e) {} }
+  report.push("URL: " + APP_URL, "protocol: " + location.protocol, "telegram: " + (inTg ? tg.platform + " " + tg.version : "no"));
+
+  /* ---- проверки файлов ---- */
+  var FILES = [
+    { n: "index.html", core: true },
+    { n: "style.css", core: true },
+    { n: "cars.js", core: true },
+    { n: "tg.js", core: true },
+    { n: "app.js", core: true },
+    { n: "model/model.json", core: false },
+    { n: "model/labels.json", core: false }
+  ];
+  var rows = {};
+  function build() {
+    var box = $("checks"); box.innerHTML = "";
+    FILES.forEach(function (f) {
+      var r = document.createElement("div"); r.className = "row";
+      var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = f.n;
+      var info = document.createElement("div"); info.className = "info"; info.textContent = "";
+      var chip = document.createElement("div"); chip.className = "chip wait"; chip.textContent = "…";
+      r.appendChild(nm); r.appendChild(info); r.appendChild(chip);
+      box.appendChild(r);
+      rows[f.n] = { chip: chip, info: info };
+    });
+  }
+
+  function fmtBytes(b) {
+    if (!b && b !== 0) return "";
+    if (b > 1048576) return (b / 1048576).toFixed(1) + " МБ";
+    if (b > 1024) return Math.round(b / 1024) + " КБ";
+    return b + " Б";
+  }
+
+  function checkOne(f) {
+    var url = new URL(f.n, BASE).href;
+    var t0 = performance.now();
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      var ms = Math.round(performance.now() - t0);
+      var len = r.headers.get("content-length");
+      var row = rows[f.n];
+      if (!r.ok) {
+        row.chip.className = "chip " + (f.core ? "bad" : "warn");
+        row.chip.textContent = r.status;
+        row.info.textContent = ms + " мс";
+        report.push(f.n + ": " + r.status);
+        return { f: f, ok: false, status: r.status };
+      }
+      return r.text().then(function (txt) {
+        var extra = "";
+        if (f.n === "model/labels.json") {
+          try { var arr = JSON.parse(txt); extra = Array.isArray(arr) ? arr.length + " классов" : "не список"; }
+          catch (e) { extra = "битый JSON"; }
+        }
+        if (f.n === "model/model.json") {
+          try {
+            var m = JSON.parse(txt);
+            var paths = (m.weightsManifest && m.weightsManifest[0] && m.weightsManifest[0].paths) || [];
+            extra = m.format || "graph";
+            if (paths.length) {
+              var shard = new URL("model/" + paths[0], BASE).href;
+              fetch(shard, { cache: "no-store" }).then(function (sr) {
+                var sl = sr.headers.get("content-length");
+                rows[f.n].info.textContent = sr.ok ? (fmtBytes(sl ? +sl : 0) + " весов") : "веса " + sr.status;
+                rows[f.n].chip.className = sr.ok ? "chip ok" : "chip bad";
+                report.push("weights: " + (sr.ok ? "ok" : sr.status));
+              }).catch(function () { rows[f.n].chip.className = "chip bad"; });
+            }
+          } catch (e) { extra = "битый JSON"; }
+        }
+        row.chip.className = "chip ok";
+        row.chip.textContent = "200";
+        row.info.textContent = (extra ? extra + " · " : "") + fmtBytes(txt.length) + " · " + ms + " мс";
+        report.push(f.n + ": 200 " + extra);
+        return { f: f, ok: true, status: 200 };
+      });
+    }).catch(function (e) {
+      var row = rows[f.n];
+      row.chip.className = "chip " + (f.core ? "bad" : "warn");
+      row.chip.textContent = "СЕТЬ";
+      row.info.textContent = "недоступно";
+      report.push(f.n + ": network error");
+      return { f: f, ok: false, status: 0 };
+    });
+  }
+
+  function verdict(kind, text) {
+    var v = $("verdict");
+    v.className = "verdict " + kind;
+    $("verdictText").textContent = text;
+  }
+
+  function run() {
+    build(); verdict("wait", "ПРОВЕРЯЮ…"); report = report.slice(0, 3);
+    var seq = Promise.resolve(), results = [];
+    FILES.forEach(function (f) {
+      seq = seq.then(function () { return checkOne(f).then(function (r) { results.push(r); }); });
+    });
+    seq.then(function () {
+      var coreBad = results.filter(function (r) { return r.f.core && !r.ok; });
+      var modelBad = results.filter(function (r) { return !r.f.core && !r.ok; });
+      var https = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (coreBad.length) {
+        verdict("bad", "ФАЙЛЫ НЕ НАЙДЕНЫ");
+        report.push("VERDICT: core files missing");
+      } else if (!https) {
+        verdict("bad", "НУЖЕН HTTPS");
+        report.push("VERDICT: https required");
+      } else if (modelBad.length) {
+        verdict("warn", "РАБОТАЕТ · DEMO-РЕЖИМ");
+        report.push("VERDICT: model missing, demo mode");
+      } else {
+        verdict("good", inTg ? "ГОТОВО В TELEGRAM" : "ГОТОВО К ЗАПУСКУ");
+        report.push("VERDICT: ok");
+      }
+    });
+  }
+
+  $("rerun").onclick = run;
+  $("copyReport").onclick = function () { copy(report.join("\n"), "Отчёт скопирован"); };
+  run();
+})();
+</script>
+</body>
+</html>
