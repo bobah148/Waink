@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0713">
+<title>WAiNK — сканер автомобилей</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+<div id="intro">
+  <div class="aurora"></div>
+  <div class="logo">WA<span>i</span>NK</div>
+  <p class="tag">VEHICLE SCANNER · LEONIDA EDITION</p>
+  <button id="startBtn" class="btn primary">ЗАПУСТИТЬ КАМЕРУ</button>
+  <label class="btn ghost">СНЯТЬ КАДР<input id="capture" type="file" accept="image/*" capture="environment" hidden></label>
+  <label class="btn ghost dim">ЗАГРУЗИТЬ ФОТО<input id="file" type="file" accept="image/*" hidden></label>
+  <p id="bootStatus">Загрузка нейросетей…</p>
+  <p class="hint">В Telegram камера может быть ограничена — «СНЯТЬ КАДР» работает всегда.</p>
+</div>
+
+<main id="app" hidden>
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="hud"></canvas>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <span class="brand">WA<span>i</span>NK</span>
+    <span id="mode" class="badge">…</span>
+    <button id="soundBtn" class="icon" title="Звук">🔊</button>
+    <button id="fsBtn" class="icon" title="На весь экран" hidden>⛶</button>
+    <button id="flip" class="icon" title="Сменить камеру">⟲</button>
+    <button id="garageBtn" class="icon wide">ГАРАЖ <b id="gcount">0</b></button>
+  </header>
+
+  <div id="noCam" hidden>
+    <div class="ncIcon">📷</div>
+    <h3>Камера недоступна в этом клиенте</h3>
+    <p>Telegram не дал live-поток. Сними кадр нативной камерой — распознавание работает так же.</p>
+    <label class="btn primary">СНЯТЬ КАДР<input id="capture2" type="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+
+  <div class="status">
+    <div id="statusText">НАВЕДИ КАМЕРУ НА АВТОМОБИЛЬ</div>
+    <div class="bar"><i id="confBar"></i></div>
+    <div id="cands"></div>
+  </div>
+
+  <div class="shutterRow">
+    <label class="miniCapture" title="Нативная камера">🖼<input id="capture3" type="file" accept="image/*" capture="environment" hidden></label>
+    <button id="shutter" class="shutter" title="Сканировать кадр"><i></i></button>
+    <span class="shutterHint">КАДР</span>
+  </div>
+</main>
+
+<section id="card" hidden>
+  <div class="sheet">
+    <div class="scanline"></div>
+    <img id="thumb" alt="">
+    <div class="head">
+      <div class="headTop"><h2 id="cMake"></h2><span id="srcChip" class="srcChip local">ЛОКАЛЬНАЯ МОДЕЛЬ</span></div>
+      <h1 id="cModel"></h1>
+      <p id="cSub"></p>
+      <div class="conf"><span>СОВПАДЕНИЕ</span><b id="cConf"></b></div>
+    </div>
+    <div class="specs" id="cSpecs"></div>
+    <p id="cAlt" class="alt"></p>
+    <div class="cardActions">
+      <button id="save" class="btn ghost">В ГАРАЖ</button>
+      <button id="share" class="btn ghost">ПОДЕЛИТЬСЯ</button>
+      <button id="again" class="btn primary">СКАНИРОВАТЬ ЕЩЁ</button>
+    </div>
+    <p class="disclaimer">Характеристики — справочные, зависят от рынка и комплектации.</p>
+  </div>
+</section>
+
+<section id="garage" hidden>
+  <div class="sheet">
+    <div class="gHead"><h2 class="gtitle">ГАРАЖ</h2><span id="syncBadge" class="sync">локально</span></div>
+    <div id="glist"></div>
+    <button id="gclose" class="btn primary">ЗАКРЫТЬ</button>
+  </div>
+</section>
+
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="cars.js"></script>
+<script src="tg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
