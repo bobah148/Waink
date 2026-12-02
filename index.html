@@ -6,6 +6,36 @@
 <meta name="theme-color" content="#0b0713">
 <title>WAiNK — сканер автомобилей</title>
 <link rel="stylesheet" href="style.css">
+<style>
+#bootFail{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:radial-gradient(120% 80% at 50% 0%,#2a1046,#0b0713);color:#f4f0ff;
+  font-family:"Segoe UI",Roboto,system-ui,sans-serif}
+#bootFail .fc{width:100%;max-width:440px;background:linear-gradient(180deg,#1a0f2e,#0d0718);
+  border:1px solid rgba(255,77,109,.45);border-top:2px solid #ff4d6d;border-radius:20px;padding:20px;
+  box-shadow:0 18px 60px rgba(0,0,0,.5)}
+#bootFail h2{font-size:13px;letter-spacing:.2em;color:#ff4d6d;margin-bottom:10px}
+#bootFail p{font-size:13px;line-height:1.55;color:#f4f0ff;margin-bottom:8px}
+#bootFail ul{margin:0 0 10px 18px}
+#bootFail li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#ffb347;line-height:1.7;overflow-wrap:anywhere}
+#bootFail .fh{font-size:12px;color:#9a8fb8;line-height:1.5;margin-bottom:14px}
+#bootFail .fa{display:grid;gap:10px}
+#bootFail a,#bootFail button{display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  min-height:50px;padding:12px 14px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;
+  font:inherit;font-weight:800;font-size:12.5px;letter-spacing:.06em;line-height:1.25;overflow-wrap:break-word}
+#bootFail a{background:linear-gradient(96deg,#ff2e88,#ff7a4d);color:#170009}
+#bootFail button{border:1px solid rgba(33,230,255,.5);color:#21e6ff;background:rgba(33,230,255,.06)}
+</style>
+<script>
+window.__wainkFail = function (name) {
+  var p = document.getElementById("bootFail");
+  if (!p) { window.__wainkPending = (window.__wainkPending || []).concat(name); return; }
+  p.hidden = false;
+  var li = document.createElement("li"); li.textContent = name;
+  document.getElementById("failList").appendChild(li);
+  var i = document.getElementById("intro"); if (i) i.hidden = true;
+  var a = document.getElementById("app"); if (a) a.hidden = true;
+};
+</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -84,12 +114,32 @@
   </div>
 </section>
 
+<section id="bootFail" hidden>
+  <div class="fc">
+    <h2>НЕ ВСЁ ЗАГРУЗИЛОСЬ</h2>
+    <p>Сервер не отдал эти файлы:</p>
+    <ul id="failList"></ul>
+    <p class="fh">Обычно причина — файлы лежат в другой папке, не закоммичены, или адрес в BotFather указывает не туда.</p>
+    <div class="fa">
+      <a href="health.html">ОТКРЫТЬ ДИАГНОСТИКУ</a>
+      <button type="button" onclick="location.reload()">ПЕРЕЗАГРУЗИТЬ</button>
+    </div>
+  </div>
+</section>
+
 <div id="toast" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-<script src="cars.js"></script>
-<script src="tg.js"></script>
-<script src="app.js"></script>
+<script>
+(function () {
+  var pending = window.__wainkPending || [];
+  pending.forEach(function (n) { window.__wainkFail(n); });
+  try { if (window.CAR_ROWS) sessionStorage.removeItem("waink_redirect_try"); } catch (e) {}
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" onerror="__wainkFail('tfjs (CDN)')"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" onerror="__wainkFail('coco-ssd (CDN)')"></script>
+<script src="cars.js" onerror="__wainkFail('cars.js')"></script>
+<script src="tg.js" onerror="__wainkFail('tg.js')"></script>
+<script src="app.js" onerror="__wainkFail('app.js')"></script>
 </body>
 </html>
