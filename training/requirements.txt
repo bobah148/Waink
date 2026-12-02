@@ -1,8 +1,0 @@
-tensorflow==2.16.2
-tf-keras==2.16.0
-tensorflow-hub>=0.16.1
-jax>=0.4.13
-jaxlib>=0.4.13
-numpy<2
-datasets>=2.19.0
-pillow>=10.0
