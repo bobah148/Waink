@@ -1,0 +1,1 @@
+Датасет: images.cv Car Image Classification Dataset (CC BY 4.0), источник Vehicle images dataset; Stanford Cars (research use)
