@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0713">
+<title>WAiNK · маршрут потерян</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--void:#0b0713;--deep:#150a26;--surface:#1a0f2e;--pink:#ff2e88;--cyan:#21e6ff;--violet:#7b2ff7;--acid:#3ddc84;--amber:#ffb347;--danger:#ff4d6d;--ink:#f4f0ff;--dim:#9a8fb8}
+html,body{min-height:100%}
+body{background:var(--void);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:24px 18px;overflow-x:hidden;position:relative}
+.aurora{position:fixed;inset:-40%;pointer-events:none;filter:blur(38px);
+  background:radial-gradient(38% 38% at 28% 32%,rgba(255,46,136,.30),transparent 62%),
+             radial-gradient(42% 42% at 72% 62%,rgba(33,230,255,.22),transparent 62%),
+             radial-gradient(34% 34% at 54% 44%,rgba(123,47,247,.26),transparent 62%);
+  animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-3%,-2%) rotate(0)}to{transform:translate(3%,2%) rotate(7deg)}}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;width:100%;max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.radar{width:118px;height:118px;position:relative;margin-bottom:-4px}
+.radar svg{width:100%;height:100%;display:block}
+.sweep{transform-origin:60px 60px;animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.code{font-size:clamp(64px,20vw,104px);font-weight:900;letter-spacing:.06em;line-height:.92;
+  background:linear-gradient(180deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 46px rgba(255,46,136,.45);position:relative}
+.code::after{content:attr(data-text);position:absolute;left:2px;top:0;color:var(--cyan);-webkit-text-fill-color:var(--cyan);
+  opacity:.35;clip-path:inset(0 0 62% 0);animation:glitch 3.4s steps(2,end) infinite}
+@keyframes glitch{0%,88%,100%{transform:none;opacity:0}90%{transform:translate(-3px,1px);opacity:.5}94%{transform:translate(3px,-1px);opacity:.4}}
+h1{font-size:clamp(15px,4.6vw,19px);letter-spacing:.26em;color:var(--cyan)}
+.lead{color:var(--dim);font-size:13px;line-height:1.55;max-width:400px}
+.probe{width:100%;max-height:168px;overflow:auto;text-align:left;background:rgba(10,5,20,.72);
+  border:1px solid rgba(33,230,255,.22);border-radius:14px;padding:12px 13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.65;
+  scrollbar-width:thin;scrollbar-color:var(--pink) #14091f}
+.probe::-webkit-scrollbar{width:8px}
+.probe::-webkit-scrollbar-track{background:#14091f;border-radius:8px}
+.probe::-webkit-scrollbar-thumb{background:linear-gradient(var(--pink),var(--violet));border-radius:8px;border:2px solid #14091f}
+.line{color:var(--dim);overflow-wrap:anywhere}
+.line.ok{color:var(--acid)}.line.bad{color:var(--danger)}.line.hit{color:var(--cyan);font-weight:700}
+.bar{width:100%;max-width:340px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .18s linear}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;width:min(340px,100%);
+  min-height:50px;padding:12px 16px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;
+  font:inherit;font-weight:800;font-size:clamp(11px,3vw,13px);letter-spacing:.06em;line-height:1.25;
+  overflow-wrap:break-word;transition:transform .12s}
+.btn:active{transform:scale(.965)}
+.btn.primary{background:linear-gradient(96deg,var(--pink),#ff7a4d);color:#170009;box-shadow:0 8px 26px rgba(255,46,136,.34)}
+.btn.ghost{border:1px solid rgba(33,230,255,.5);color:var(--cyan);background:rgba(33,230,255,.06)}
+.meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:var(--dim);
+  overflow-wrap:anywhere;max-width:100%;line-height:1.6}
+.fail{width:100%;text-align:left;background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.4);
+  border-radius:14px;padding:14px}
+.fail h2{font-size:12px;letter-spacing:.16em;color:var(--danger);margin-bottom:8px}
+.fail li{font-size:12.5px;color:var(--ink);line-height:1.6;margin-left:16px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="grain"></div>
+
+<main class="wrap">
+  <div class="radar">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(33,230,255,.22)" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(33,230,255,.16)" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="18" fill="none" stroke="rgba(255,46,136,.28)" stroke-width="1.5"/>
+      <g class="sweep">
+        <path d="M60 60 L60 6 A54 54 0 0 1 104 34 Z" fill="url(#g)"/>
+      </g>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#21e6ff" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#ff2e88" stop-opacity="0"/>
+      </linearGradient></defs>
+      <circle cx="60" cy="60" r="3.5" fill="#ff2e88"/>
+    </svg>
+  </div>
+
+  <div class="code" data-text="404">404</div>
+  <h1>МАРШРУТ ПОТЕРЯН</h1>
+  <p class="lead">По этому адресу страницы нет. Ищу настоящий вход в сканер — параметры запуска Telegram сохраняются.</p>
+
+  <div class="probe" id="probe"></div>
+  <div class="bar"><i id="bar"></i></div>
+
+  <a id="go" class="btn primary" hidden>ОТКРЫТЬ СКАНЕР</a>
+  <a id="diag" class="btn ghost" hidden>ДИАГНОСТИКА</a>
+
+  <div class="fail" id="fail" hidden>
+    <h2>ВХОД НЕ НАЙДЕН</h2>
+    <ul>
+      <li>Проверь, что GitHub Pages включён: Settings → Pages → Source: <b>Deploy from a branch</b>, ветка <b>main</b>, папка <b>/root</b>.</li>
+      <li>В корне репозитория должны лежать <b>index.html</b>, <b>app.js</b>, <b>cars.js</b>, <b>tg.js</b>, <b>style.css</b>.</li>
+      <li>Адрес в BotFather должен совпадать с адресом сайта символ в символ, включая регистр и завершающий слэш.</li>
+    </ul>
+  </div>
+
+  <div class="meta" id="meta"></div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var probe = $("probe"), bar = $("bar");
+  var KEEP = location.search + location.hash;
+  var KEY = "waink_redirect_try";
+
+  function log(text, cls) {
+    var d = document.createElement("div");
+    d.className = "line " + (cls || "");
+    d.textContent = text;
+    probe.appendChild(d);
+    probe.scrollTop = probe.scrollHeight;
+  }
+
+  var segs = location.pathname.split("/").filter(Boolean);
+  var cands = [];
+  for (var i = segs.length; i >= 0; i--) {
+    var p = "/" + segs.slice(0, i).join("/");
+    cands.push(i ? p + "/" : "/");
+  }
+  cands = cands.filter(function (v, k, a) { return a.indexOf(v) === k; });
+
+  $("meta").textContent = "запрошено: " + location.pathname + (KEEP ? "  ·  параметры сохранены" : "");
+  log("сканирую пути…", "hit");
+
+  function probeOne(url) {
+    return fetch(url + "cars.js", { method: "GET", cache: "no-store" })
+      .then(function (r) { return r.ok; })
+      .catch(function () { return false; });
+  }
+
+  var found = null, done = 0;
+  function step(idx) {
+    if (idx >= cands.length) return finish();
+    var c = cands[idx];
+    probeOne(c).then(function (ok) {
+      done++;
+      bar.style.width = Math.round((done / cands.length) * 100) + "%";
+      log((ok ? "✓ найден вход: " : "· пусто: ") + c, ok ? "ok" : "");
+      if (ok && !found) found = c;
+      if (found) return finish();
+      step(idx + 1);
+    });
+  }
+
+  function finish() {
+    bar.style.width = "100%";
+    if (!found) {
+      log("вход не найден ни по одному пути", "bad");
+      $("fail").hidden = false;
+      var g = $("go"); g.hidden = false; g.textContent = "НА ГЛАВНУЮ ДОМЕНА"; g.href = "/" + KEEP;
+      var d = $("diag"); d.hidden = false; d.href = "/health.html";
+      return;
+    }
+    var target = found + KEEP;
+    var g = $("go"); g.hidden = false; g.href = target;
+    var d = $("diag"); d.hidden = false; d.href = found + "health.html" + KEEP;
+
+    var tried = null;
+    try { tried = sessionStorage.getItem(KEY); } catch (e) {}
+    if (tried === found) {
+      log("перенаправление уже пробовали — останавливаюсь", "bad");
+      $("fail").hidden = false;
+      return;
+    }
+    try { sessionStorage.setItem(KEY, found); } catch (e) {}
+    log("перехожу на " + target, "hit");
+    setTimeout(function () { location.replace(target); }, 700);
+  }
+
+  step(0);
+})();
+</script>
+</body>
+</html>
