@@ -3,85 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#0b0713">
 <title>WAiNK — сканер автомобилей</title>
-<link rel="stylesheet" href="style.css">
 <style>
-#bootFail{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:22px;
-  background:radial-gradient(120% 80% at 50% 0%,#2a1046,#0b0713);color:#f4f0ff;
-  font-family:"Segoe UI",Roboto,system-ui,sans-serif}
-#bootFail .fc{width:100%;max-width:440px;background:linear-gradient(180deg,#1a0f2e,#0d0718);
-  border:1px solid rgba(255,77,109,.45);border-top:2px solid #ff4d6d;border-radius:20px;padding:20px;
-  box-shadow:0 18px 60px rgba(0,0,0,.5)}
-#bootFail h2{font-size:13px;letter-spacing:.2em;color:#ff4d6d;margin-bottom:10px}
-#bootFail p{font-size:13px;line-height:1.55;color:#f4f0ff;margin-bottom:8px}
-#bootFail ul{margin:0 0 10px 18px}
-#bootFail li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#ffb347;line-height:1.7;overflow-wrap:anywhere}
-#bootFail .fh{font-size:12px;color:#9a8fb8;line-height:1.5;margin-bottom:14px}
-#bootFail .fa{display:grid;gap:10px}
-#bootFail a,#bootFail button{display:inline-flex;align-items:center;justify-content:center;text-align:center;
-  min-height:50px;padding:12px 14px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;
-  font:inherit;font-weight:800;font-size:12.5px;letter-spacing:.06em;line-height:1.25;overflow-wrap:break-word}
-#bootFail a{background:linear-gradient(96deg,#ff2e88,#ff7a4d);color:#170009}
-#bootFail button{border:1px solid rgba(33,230,255,.5);color:#21e6ff;background:rgba(33,230,255,.06)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{--pink:#ff2e88;--cyan:#21e6ff;--violet:#7b2ff7;--bg:#0b0713;--ink:#f4f0ff;--dim:#9a8fb8;--ok:#3ddc84;--warn:#ffb347;--danger:#ff4d6d;
+--vh:100vh;--st:0px;--sb:0px;--fs:clamp(11px,3vw,13px)}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
+body{background:radial-gradient(120% 80% at 50% 0%,#2a1046 0%,#0b0713 60%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sheet{scrollbar-width:thin;scrollbar-color:var(--pink) #14091f}
+.sheet::-webkit-scrollbar{width:8px}
+.sheet::-webkit-scrollbar-track{background:#14091f;border-radius:8px}
+.sheet::-webkit-scrollbar-thumb{background:linear-gradient(var(--pink),var(--violet));border-radius:8px;border:2px solid #14091f}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-width:0;max-width:100%;
+min-height:50px;padding:12px 14px;border-radius:14px;font-weight:800;font-size:var(--fs);letter-spacing:.055em;line-height:1.25;
+white-space:normal;overflow-wrap:break-word;hyphens:auto;text-wrap:balance;touch-action:manipulation;user-select:none;
+position:relative;transition:transform .12s,box-shadow .2s}
+.btn:active{transform:scale(.965)}
+.btn.primary{background:linear-gradient(96deg,var(--pink),#ff7a4d);color:#170009;box-shadow:0 8px 26px rgba(255,46,136,.34)}
+.btn.primary:disabled{opacity:.45;box-shadow:none}
+.btn.ghost{border:1px solid rgba(33,230,255,.5);color:var(--cyan);background:rgba(33,230,255,.06)}
+.btn.dim{border:1px solid rgba(255,255,255,.2);color:var(--dim);background:rgba(255,255,255,.03)}
+#intro{position:fixed;inset:0;height:var(--vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:22px;text-align:center;z-index:5;overflow:auto}
+.aurora{position:absolute;inset:-40%;pointer-events:none;filter:blur(34px);background:radial-gradient(40% 40% at 30% 30%,rgba(255,46,136,.26),transparent 60%),radial-gradient(40% 40% at 70% 60%,rgba(33,230,255,.2),transparent 60%),radial-gradient(35% 35% at 55% 40%,rgba(123,47,247,.22),transparent 60%);animation:drift 15s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-3%,-2%) rotate(0)}to{transform:translate(3%,2%) rotate(6deg)}}
+.logo{font-size:clamp(44px,15vw,60px);font-weight:900;letter-spacing:.1em;position:relative;background:linear-gradient(180deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(255,46,136,.45)}
+.logo span{color:var(--cyan);-webkit-text-fill-color:var(--cyan)}
+.tag{color:var(--cyan);letter-spacing:.22em;font-size:clamp(10px,2.8vw,12px);position:relative}
+.hint,#bootStatus{color:var(--dim);font-size:12px;max-width:340px;line-height:1.5;position:relative}
+#intro .btn{width:min(330px,100%)}
+.build{position:relative;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:var(--ok);border:1px solid rgba(61,220,132,.35);padding:4px 10px;border-radius:999px}
+#app{position:fixed;inset:0;height:var(--vh)}
+#cam{width:100%;height:100%;object-fit:cover;background:#000}
+#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + env(safe-area-inset-top) + 12px) 10px 12px;background:linear-gradient(180deg,rgba(11,7,19,.9),transparent)}
+.brand{font-weight:900;letter-spacing:.16em;font-size:clamp(12px,3.4vw,15px);white-space:nowrap;flex:none}
+.brand span{color:var(--cyan)}
+.badge{font-size:clamp(8px,2.3vw,10px);letter-spacing:.12em;padding:4px 7px;border-radius:999px;border:1px solid var(--pink);color:var(--pink);white-space:nowrap;flex:none}
+.icon{margin-left:auto;padding:8px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.18);font-size:13px;line-height:1;white-space:nowrap;flex:none;background:rgba(11,7,19,.35)}
+.icon:active{background:rgba(33,230,255,.14)}
+.icon.wide{margin-left:0;font-size:clamp(10px,2.7vw,13px);font-weight:700}
+.icon b{color:var(--cyan)}
+#soundBtn,#fsBtn,#flip,#langBtn{margin-left:0}
+#noCam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;background:radial-gradient(100% 80% at 50% 30%,#241040,#0b0713)}
+.ncIcon{font-size:52px;filter:drop-shadow(0 0 20px rgba(33,230,255,.5))}
+#noCam h3{font-size:clamp(15px,4.4vw,18px)}
+#noCam p{color:var(--dim);font-size:13px;max-width:300px;line-height:1.5}
+#noCam .btn{width:min(300px,100%)}
+.status{position:absolute;left:0;right:0;bottom:calc(var(--sb) + env(safe-area-inset-bottom) + 106px);padding:0 16px;text-align:center}
+#statusText{font-size:clamp(11px,3.1vw,13px);letter-spacing:.14em;color:var(--cyan);text-shadow:0 0 12px rgba(33,230,255,.6)}
+.bar{height:4px;margin:10px auto 8px;max-width:420px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .15s}
+#cands{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--dim)}
+#cands span{overflow-wrap:anywhere}
+#cands b{color:var(--ink)}
+.shutterRow{position:absolute;left:0;right:0;bottom:calc(var(--sb) + env(safe-area-inset-bottom) + 18px);display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,26px)}
+.shutter{width:72px;height:72px;flex:none;border-radius:50%;border:3px solid var(--cyan);background:radial-gradient(circle at 50% 40%,rgba(33,230,255,.25),rgba(255,46,136,.15));box-shadow:0 0 24px rgba(33,230,255,.4);display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.shutter:active{transform:scale(.9)}
+.shutter:disabled{opacity:.4}
+.shutter i{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--violet));animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:inset 0 0 12px rgba(0,0,0,.4),0 0 0 0 rgba(255,46,136,.4)}50%{box-shadow:inset 0 0 12px rgba(0,0,0,.4),0 0 0 10px rgba(255,46,136,0)}}
+.miniCapture{width:46px;height:46px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(20,9,31,.6)}
+.shutterHint{font-size:10px;letter-spacing:.16em;color:var(--dim);width:46px;flex:none;text-align:center}
+#card,#garage,#linkPanel,#fatal,#langPanel{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;background:rgba(6,3,12,.62);backdrop-filter:blur(6px)}
+.sheet{position:relative;width:100%;min-width:0;max-height:calc(var(--vh) - 24px);overflow:auto;overscroll-behavior:contain;padding:18px 16px calc(var(--sb) + env(safe-area-inset-bottom) + 18px);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#1a0f2e,#0d0718);border-top:2px solid var(--pink);box-shadow:0 -10px 60px rgba(255,46,136,.25);animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.scanline{position:absolute;left:0;right:0;top:0;height:2px;background:var(--cyan);box-shadow:0 0 18px var(--cyan);animation:scan 1.6s ease-in-out 2;pointer-events:none}
+@keyframes scan{0%{top:0}100%{top:100%}}
+#thumb{display:block;width:100%;height:150px;object-fit:cover;border-radius:14px;border:1px solid rgba(33,230,255,.35)}
+.head{margin:14px 0;min-width:0}
+.headTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#cMake{font-size:clamp(11px,3.2vw,13px);letter-spacing:.24em;color:var(--cyan);min-width:0;overflow-wrap:anywhere}
+.srcChip{font-size:9px;letter-spacing:.12em;padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none;border:1px solid rgba(255,255,255,.25);color:var(--dim)}
+.srcChip.neural{border-color:var(--ok);color:var(--ok);box-shadow:0 0 12px rgba(61,220,132,.3)}
+#cModel{font-size:clamp(21px,6.6vw,29px);font-weight:900;line-height:1.12;margin:4px 0 6px;overflow-wrap:anywhere}
+#cSub{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.conf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,46,136,.12);font-size:clamp(10px,2.8vw,12px);letter-spacing:.14em}
+.conf b{color:var(--pink);font-size:16px;flex:none}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.specs div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);min-width:0}
+.specs span{display:block;font-size:10px;color:var(--dim);margin-bottom:2px}
+.specs b{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.alt{margin:10px 0;color:var(--warn);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.cardActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cardActions .btn{width:100%}
+#again{grid-column:1/-1}
+body.in-tg #again{display:none}
+.disclaimer{margin-top:12px;color:var(--dim);font-size:10px;text-align:center;line-height:1.4}
+.gHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gtitle{letter-spacing:.24em;color:var(--cyan);font-size:clamp(15px,4.6vw,19px)}
+.sync{font-size:10px;color:var(--ok);border:1px solid rgba(61,220,132,.4);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.gitem{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);min-width:0}
+.gitem img{width:64px;height:44px;flex:none;object-fit:cover;border-radius:8px}
+.gph{width:64px;height:44px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,rgba(255,46,136,.25),rgba(33,230,255,.2))}
+.gitem>div{min-width:0}
+.gitem b{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.gitem span{font-size:11px;color:var(--dim)}
+.empty{color:var(--dim);font-size:13px;padding:16px 0}
+#gclose,#linkClose,#fatalRetry,#langClose{width:100%;margin-top:14px}
+.urlBox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;background:rgba(10,5,20,.7);border:1px solid rgba(33,230,255,.28);border-radius:12px;padding:12px;overflow-wrap:anywhere;margin:10px 0}
+.note{font-size:12px;color:var(--dim);line-height:1.55;margin-top:10px}
+.warnBox{font-size:12px;color:var(--warn);border:1px solid rgba(255,179,71,.4);background:rgba(255,179,71,.08);border-radius:12px;padding:10px;margin-top:10px;line-height:1.5}
+.steps{counter-reset:s;margin-top:8px}
+.steps li{list-style:none;position:relative;padding:8px 0 8px 32px;font-size:12.5px;line-height:1.55;border-bottom:1px solid rgba(255,255,255,.06)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
+.langGrid{display:grid;gap:10px;margin:14px 0}
+.langOpt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);cursor:pointer;transition:border-color .18s,background .18s,transform .12s}
+.langOpt:active{transform:scale(.98)}
+.langOpt.active{border-color:var(--cyan);background:rgba(33,230,255,.1);box-shadow:0 0 18px rgba(33,230,255,.2)}
+.langOpt .flag{font-size:26px;line-height:1;flex:none}
+.langOpt .lt{min-width:0;flex:1;text-align:left}
+.langOpt .lt b{display:block;font-size:14px;font-weight:800;letter-spacing:.04em}
+.langOpt .lt span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+.langOpt .check{width:22px;height:22px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent}
+.langOpt.active .check{border-color:var(--ok);background:rgba(61,220,132,.16);color:var(--ok)}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translateX(-50%);z-index:30;padding:12px 18px;border-radius:12px;background:rgba(20,10,35,.96);border:1px solid var(--cyan);font-size:13px;max-width:86vw;text-align:center;overflow-wrap:anywhere}
+#fatal .sheet{border-top-color:var(--danger)}
+#fatal h2{color:var(--danger);font-size:13px;letter-spacing:.2em;margin-bottom:10px}
+#fatal p{font-size:13px;line-height:1.55;color:var(--ink)}
+@media(max-width:400px){.topbar{gap:5px;padding-left:8px;padding-right:8px}.icon{padding:7px 7px;font-size:12px}.sheet{padding-left:13px;padding-right:13px}.btn{padding:11px 10px;letter-spacing:.03em}.brand{font-size:12px}}
+@media(max-width:330px){.cardActions{grid-template-columns:1fr}.brand{display:none}.badge{font-size:8px;padding:3px 5px}}
+@media(min-width:700px){.sheet{max-width:560px;margin:0 auto;border-radius:22px}#card,#garage,#linkPanel,#fatal,#langPanel{align-items:center}.cardActions{grid-template-columns:1fr 1fr 1fr}#again{grid-column:auto}body.in-tg .cardActions{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-<script>
-window.__wainkFail = function (name) {
-  var p = document.getElementById("bootFail");
-  if (!p) { window.__wainkPending = (window.__wainkPending || []).concat(name); return; }
-  p.hidden = false;
-  var li = document.createElement("li"); li.textContent = name;
-  document.getElementById("failList").appendChild(li);
-  var i = document.getElementById("intro"); if (i) i.hidden = true;
-  var a = document.getElementById("app"); if (a) a.hidden = true;
-};
-</script>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
 <div id="intro">
   <div class="aurora"></div>
   <div class="logo">WA<span>i</span>NK</div>
-  <p class="tag">VEHICLE SCANNER · LEONIDA EDITION</p>
-  <button id="startBtn" class="btn primary">ЗАПУСТИТЬ КАМЕРУ</button>
-  <label class="btn ghost">СНЯТЬ КАДР<input id="capture" type="file" accept="image/*" capture="environment" hidden></label>
-  <label class="btn ghost dim">ЗАГРУЗИТЬ ФОТО<input id="file" type="file" accept="image/*" hidden></label>
-  <p id="bootStatus">Загрузка нейросетей…</p>
-  <p class="hint">В Telegram камера может быть ограничена — «СНЯТЬ КАДР» работает всегда.</p>
+  <p class="tag" data-i18n="tag">VEHICLE SCANNER · LEONIDA EDITION</p>
+  <button id="startBtn" class="btn primary" data-i18n="startCamera">ЗАПУСТИТЬ КАМЕРУ</button>
+  <label class="btn ghost"><span data-i18n="takeShot">СНЯТЬ КАДР</span><input id="capture" type="file" accept="image/*" capture="environment" hidden></label>
+  <label class="btn dim"><span data-i18n="uploadPhoto">ЗАГРУЗИТЬ ФОТО</span><input id="file" type="file" accept="image/*" hidden></label>
+  <button id="introLangBtn" class="btn dim" data-i18n="languageBtn">🌐 ЯЗЫК · RU</button>
+  <button id="linkBtn" class="btn dim" data-i18n="botLinkBtn">ССЫЛКА ДЛЯ БОТА</button>
+  <p id="bootStatus" data-i18n="loading">Загрузка нейросетей…</p>
+  <p class="build" id="buildStamp">сборка …</p>
+  <p class="hint" data-i18n="introHint">Если эта надпись видна — новая версия уже на сервере.</p>
 </div>
 
 <main id="app" hidden>
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="hud"></canvas>
   <div class="grain"></div>
-
   <header class="topbar">
     <span class="brand">WA<span>i</span>NK</span>
     <span id="mode" class="badge">…</span>
-    <button id="soundBtn" class="icon" title="Звук">🔊</button>
-    <button id="fsBtn" class="icon" title="На весь экран" hidden>⛶</button>
-    <button id="flip" class="icon" title="Сменить камеру">⟲</button>
-    <button id="garageBtn" class="icon wide">ГАРАЖ <b id="gcount">0</b></button>
+    <button id="soundBtn" class="icon" title="Sound">🔊</button>
+    <button id="langBtn" class="icon" title="Language">RU</button>
+    <button id="fsBtn" class="icon" hidden title="Fullscreen">⛶</button>
+    <button id="flip" class="icon" title="Flip camera">⟲</button>
+    <button id="garageBtn" class="icon wide"><span data-i18n="garage">ГАРАЖ</span> <b id="gcount">0</b></button>
   </header>
-
   <div id="noCam" hidden>
     <div class="ncIcon">📷</div>
-    <h3>Камера недоступна в этом клиенте</h3>
-    <p>Telegram не дал live-поток. Сними кадр нативной камерой — распознавание работает так же.</p>
-    <label class="btn primary">СНЯТЬ КАДР<input id="capture2" type="file" accept="image/*" capture="environment" hidden></label>
+    <h3 data-i18n="noCamTitle">Камера недоступна в этом клиенте</h3>
+    <p data-i18n="noCamText">Telegram не дал live-поток. Сними кадр нативной камерой — распознавание работает так же.</p>
+    <label class="btn primary"><span data-i18n="takeShot">СНЯТЬ КАДР</span><input id="capture2" type="file" accept="image/*" capture="environment" hidden></label>
   </div>
-
   <div class="status">
     <div id="statusText">НАВЕДИ КАМЕРУ НА АВТОМОБИЛЬ</div>
     <div class="bar"><i id="confBar"></i></div>
     <div id="cands"></div>
   </div>
-
   <div class="shutterRow">
-    <label class="miniCapture" title="Нативная камера">🖼<input id="capture3" type="file" accept="image/*" capture="environment" hidden></label>
-    <button id="shutter" class="shutter" title="Сканировать кадр"><i></i></button>
-    <span class="shutterHint">КАДР</span>
+    <label class="miniCapture" title="Camera">🖼<input id="capture3" type="file" accept="image/*" capture="environment" hidden></label>
+    <button id="shutter" class="shutter" title="Scan frame"><i></i></button>
+    <span class="shutterHint" data-i18n="frame">КАДР</span>
   </div>
 </main>
 
@@ -90,56 +186,721 @@ window.__wainkFail = function (name) {
     <div class="scanline"></div>
     <img id="thumb" alt="">
     <div class="head">
-      <div class="headTop"><h2 id="cMake"></h2><span id="srcChip" class="srcChip local">ЛОКАЛЬНАЯ МОДЕЛЬ</span></div>
-      <h1 id="cModel"></h1>
-      <p id="cSub"></p>
-      <div class="conf"><span>СОВПАДЕНИЕ</span><b id="cConf"></b></div>
+      <div class="headTop"><h2 id="cMake"></h2><span id="srcChip" class="srcChip">ЛОКАЛЬНАЯ МОДЕЛЬ</span></div>
+      <h1 id="cModel"></h1><p id="cSub"></p>
+      <div class="conf"><span data-i18n="match">СОВПАДЕНИЕ</span><b id="cConf"></b></div>
     </div>
     <div class="specs" id="cSpecs"></div>
     <p id="cAlt" class="alt"></p>
     <div class="cardActions">
-      <button id="save" class="btn ghost">В ГАРАЖ</button>
-      <button id="share" class="btn ghost">ПОДЕЛИТЬСЯ</button>
-      <button id="again" class="btn primary">СКАНИРОВАТЬ ЕЩЁ</button>
+      <button id="save" class="btn ghost" data-i18n="toGarage">В ГАРАЖ</button>
+      <button id="share" class="btn ghost" data-i18n="share">ПОДЕЛИТЬСЯ</button>
+      <button id="again" class="btn primary" data-i18n="scanAgain">СКАНИРОВАТЬ ЕЩЁ</button>
     </div>
-    <p class="disclaimer">Характеристики — справочные, зависят от рынка и комплектации.</p>
+    <p class="disclaimer" data-i18n="disclaimer">Характеристики — справочные, зависят от рынка и комплектации.</p>
   </div>
 </section>
 
 <section id="garage" hidden>
   <div class="sheet">
-    <div class="gHead"><h2 class="gtitle">ГАРАЖ</h2><span id="syncBadge" class="sync">локально</span></div>
+    <div class="gHead"><h2 class="gtitle" data-i18n="garage">ГАРАЖ</h2><span id="syncBadge" class="sync">локально</span></div>
     <div id="glist"></div>
-    <button id="gclose" class="btn primary">ЗАКРЫТЬ</button>
+    <button id="gclose" class="btn primary" data-i18n="close">ЗАКРЫТЬ</button>
   </div>
 </section>
 
-<section id="bootFail" hidden>
-  <div class="fc">
-    <h2>НЕ ВСЁ ЗАГРУЗИЛОСЬ</h2>
-    <p>Сервер не отдал эти файлы:</p>
-    <ul id="failList"></ul>
-    <p class="fh">Обычно причина — файлы лежат в другой папке, не закоммичены, или адрес в BotFather указывает не туда.</p>
-    <div class="fa">
-      <a href="health.html">ОТКРЫТЬ ДИАГНОСТИКУ</a>
-      <button type="button" onclick="location.reload()">ПЕРЕЗАГРУЗИТЬ</button>
+<section id="linkPanel" hidden>
+  <div class="sheet">
+    <h2 class="gtitle" data-i18n="botLinkTitle">АДРЕС ДЛЯ BOTFATHER</h2>
+    <div class="urlBox" id="linkUrl">—</div>
+    <button id="copyLink" class="btn primary" style="width:100%" data-i18n="copyUrl">СКОПИРОВАТЬ АДРЕС</button>
+    <div class="warnBox" id="httpsWarn" hidden data-i18n="httpsWarn">Адрес открыт не по HTTPS. Telegram запускает мини-аппы только по HTTPS — используй ссылку GitHub Pages.</div>
+    <ol class="steps">
+      <li data-i18n="step1">Скопируй адрес кнопкой выше — он рабочий, раз эта страница открылась.</li>
+      <li data-i18n="step2">В Telegram открой @BotFather → /mybots → твой бот → Bot Settings → Menu Button → Configure menu button.</li>
+      <li data-i18n="step3">Вставь адрес целиком, вместе с завершающим слэшем. Регистр букв важен.</li>
+      <li data-i18n="step4">Если запускаешь через t.me/бот/app — правь Web App URL в /newapp, а не только кнопку меню.</li>
+      <li data-i18n="step5">Полностью закрой мини-апп и открой заново: Telegram кэширует старый адрес.</li>
+    </ol>
+    <p class="note" data-i18n="pagesNote">Проверь также: репозиторий публичный, Settings → Pages → Source: Deploy from a branch, ветка main, папка /root. Файл должен лежать в корне, а не внутри вложенной папки.</p>
+    <button id="linkClose" class="btn ghost" data-i18n="close">ЗАКРЫТЬ</button>
+  </div>
+</section>
+
+<section id="langPanel" hidden>
+  <div class="sheet">
+    <h2 class="gtitle" data-i18n="langTitle">ЯЗЫК ИНТЕРФЕЙСА</h2>
+    <div class="langGrid">
+      <div class="langOpt" data-lang="ru" role="button" tabindex="0">
+        <span class="flag">🇷🇺</span>
+        <span class="lt"><b>Русский</b><span data-i18n="langRuSub">Интерфейс и подсказки</span></span>
+        <span class="check">✓</span>
+      </div>
+      <div class="langOpt" data-lang="en" role="button" tabindex="0">
+        <span class="flag">🇬🇧</span>
+        <span class="lt"><b>English</b><span data-i18n="langEnSub">Interface and hints</span></span>
+        <span class="check">✓</span>
+      </div>
     </div>
+    <p class="note" data-i18n="langNote">Марки и модели автомобилей остаются в оригинальном написании — так их проще найти в базе.</p>
+    <button id="langClose" class="btn ghost" data-i18n="close">ЗАКРЫТЬ</button>
+  </div>
+</section>
+
+<section id="fatal" hidden>
+  <div class="sheet">
+    <h2 data-i18n="fatalTitle">НЕ ЗАГРУЗИЛИСЬ НЕЙРОСЕТИ</h2>
+    <p id="fatalMsg" data-i18n="fatalText">Библиотеки TensorFlow.js не ответили. Проверь интернет и открой страницу заново.</p>
+    <button id="fatalRetry" class="btn primary" data-i18n="reload">ПЕРЕЗАГРУЗИТЬ</button>
   </div>
 </section>
 
 <div id="toast" hidden></div>
 
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function () {
-  var pending = window.__wainkPending || [];
-  pending.forEach(function (n) { window.__wainkFail(n); });
-  try { if (window.CAR_ROWS) sessionStorage.removeItem("waink_redirect_try"); } catch (e) {}
+const BUILD="2026-12-04 · i18n";
+
+/* ==================== i18n ==================== */
+const I18N={
+  ru:{
+    docTitle:"WAiNK — сканер автомобилей",
+    tag:"VEHICLE SCANNER · LEONIDA EDITION",
+    startCamera:"ЗАПУСТИТЬ КАМЕРУ",takeShot:"СНЯТЬ КАДР",uploadPhoto:"ЗАГРУЗИТЬ ФОТО",
+    languageBtn:"🌐 ЯЗЫК · RU",botLinkBtn:"ССЫЛКА ДЛЯ БОТА",
+    loading:"Загрузка нейросетей…",buildPrefix:"сборка",
+    introHint:"Если эта надпись видна — новая версия уже на сервере.",
+    garage:"ГАРАЖ",frame:"КАДР",match:"СОВПАДЕНИЕ",
+    toGarage:"В ГАРАЖ",share:"ПОДЕЛИТЬСЯ",scanAgain:"СКАНИРОВАТЬ ЕЩЁ",close:"ЗАКРЫТЬ",
+    disclaimer:"Характеристики — справочные, зависят от рынка и комплектации.",
+    noCamTitle:"Камера недоступна в этом клиенте",
+    noCamText:"Telegram не дал live-поток. Сними кадр нативной камерой — распознавание работает так же.",
+    aim:"НАВЕДИ КАМЕРУ НА АВТОМОБИЛЬ",scanning:"СКАНИРОВАНИЕ…",analyzing:"АНАЛИЗ СИЛУЭТА…",
+    carInFrameDemo:"АВТО В КАДРЕ · DEMO-СКАН",
+    detectorReady:"Детектор готов. Ищу классификатор…",
+    modelLoaded:"Модель загружена: {n} классов.",
+    demoNoModel:"DEMO-режим: папка model/ не найдена.",
+    loadError:"Ошибка загрузки: {e}",
+    localModel:"ЛОКАЛЬНАЯ МОДЕЛЬ",recognized:"РАСПОЗНАНО",
+    demoAlt:"Демо-режим: добавь обученную модель в папку model/.",
+    fuzzyAlt:"ТТХ подобраны по близкой модели из базы.",
+    noSpecsAlt:"Этой модели нет в базе ТТХ.",
+    modelYear:"модельный год",
+    specYears:"Годы выпуска",specEngine:"Двигатель",specPower:"Мощность",
+    specAccel:"0–100 км/ч",specTop:"Макс. скорость",specDrive:"Привод",specGear:"КПП",specBody:"Кузов",
+    hp:"л.с.",sec:"с",kmh:"км/ч",nd:"н/д",
+    garageEmpty:"Гараж пуст. Сканируй тачки.",
+    alreadyInGarage:"Уже в гараже",addedToGarage:"Добавлено в гараж",
+    syncLocal:"локально",syncTg:"синхронизировано с Telegram",
+    shareText:"🚗 WAiNK распознал: {car}",shareSpecs:"⚡ {hp} л.с. · 0–100 за {s} с",shareCta:"Сканируй свои тачки 👇",
+    copied:"Скопировано",copyManual:"Скопируй вручную",shareUnavailable:"Поделиться недоступно",
+    cameraNotReady:"Камера ещё не готова",noCarFound:"Авто на фото не найдено",
+    noCameraAccess:"Нет доступа к камере: {e}",
+    botLinkTitle:"АДРЕС ДЛЯ BOTFATHER",copyUrl:"СКОПИРОВАТЬ АДРЕС",urlCopied:"Адрес скопирован",
+    httpsWarn:"Адрес открыт не по HTTPS. Telegram запускает мини-аппы только по HTTPS — используй ссылку GitHub Pages.",
+    step1:"Скопируй адрес кнопкой выше — он рабочий, раз эта страница открылась.",
+    step2:"В Telegram открой @BotFather → /mybots → твой бот → Bot Settings → Menu Button → Configure menu button.",
+    step3:"Вставь адрес целиком, вместе с завершающим слэшем. Регистр букв важен.",
+    step4:"Если запускаешь через t.me/бот/app — правь Web App URL в /newapp, а не только кнопку меню.",
+    step5:"Полностью закрой мини-апп и открой заново: Telegram кэширует старый адрес.",
+    pagesNote:"Проверь также: репозиторий публичный, Settings → Pages → Source: Deploy from a branch, ветка main, папка /root. Файл должен лежать в корне, а не внутри вложенной папки.",
+    langTitle:"ЯЗЫК ИНТЕРФЕЙСА",langRuSub:"Интерфейс и подсказки",langEnSub:"Interface and hints",
+    langNote:"Марки и модели автомобилей остаются в оригинальном написании — так их проще найти в базе.",
+    fatalTitle:"НЕ ЗАГРУЗИЛИСЬ НЕЙРОСЕТИ",
+    fatalText:"Библиотеки TensorFlow.js не ответили. Проверь интернет и открой страницу заново.",
+    reload:"ПЕРЕЗАГРУЗИТЬ",
+    ttlSound:"Звук",ttlLang:"Язык",ttlFs:"На весь экран",ttlFlip:"Сменить камеру",ttlShot:"Сканировать кадр",ttlNative:"Нативная камера",
+    bodies:{"Sedan":"Седан","SUV":"Внедорожник","Coupe":"Купе","Convertible":"Кабриолет","Hatchback":"Хэтчбек","Wagon":"Универсал","Van":"Фургон","Minivan":"Минивэн","Crew Cab":"Пикап, 4 двери","Regular Cab":"Пикап, 2 двери","Extended Cab":"Пикап, полуторка","Quad Cab":"Пикап, 4 двери","Club Cab":"Пикап, полуторка","SuperCab":"Пикап, полуторка"}
+  },
+  en:{
+    docTitle:"WAiNK — vehicle scanner",
+    tag:"VEHICLE SCANNER · LEONIDA EDITION",
+    startCamera:"START CAMERA",takeShot:"TAKE PHOTO",uploadPhoto:"UPLOAD PHOTO",
+    languageBtn:"🌐 LANGUAGE · EN",botLinkBtn:"BOT LINK",
+    loading:"Loading neural networks…",buildPrefix:"build",
+    introHint:"If you can read this, the new version is live.",
+    garage:"GARAGE",frame:"FRAME",match:"CONFIDENCE",
+    toGarage:"SAVE TO GARAGE",share:"SHARE",scanAgain:"SCAN AGAIN",close:"CLOSE",
+    disclaimer:"Specs are indicative and vary by market and trim level.",
+    noCamTitle:"Camera unavailable in this client",
+    noCamText:"Telegram did not grant a live stream. Take a photo with the native camera — recognition works the same way.",
+    aim:"POINT THE CAMERA AT A CAR",scanning:"SCANNING…",analyzing:"ANALYZING SILHOUETTE…",
+    carInFrameDemo:"CAR IN FRAME · DEMO SCAN",
+    detectorReady:"Detector ready. Looking for classifier…",
+    modelLoaded:"Model loaded: {n} classes.",
+    demoNoModel:"DEMO mode: model/ folder not found.",
+    loadError:"Loading error: {e}",
+    localModel:"LOCAL MODEL",recognized:"RECOGNIZED",
+    demoAlt:"Demo mode: add a trained model to the model/ folder.",
+    fuzzyAlt:"Specs matched to a similar model in the database.",
+    noSpecsAlt:"This model is not in the specs database.",
+    modelYear:"model year",
+    specYears:"Production years",specEngine:"Engine",specPower:"Power",
+    specAccel:"0–100 km/h",specTop:"Top speed",specDrive:"Drivetrain",specGear:"Transmission",specBody:"Body style",
+    hp:"hp",sec:"s",kmh:"km/h",nd:"n/a",
+    garageEmpty:"Garage is empty. Go scan some rides.",
+    alreadyInGarage:"Already in garage",addedToGarage:"Added to garage",
+    syncLocal:"local",syncTg:"synced with Telegram",
+    shareText:"🚗 WAiNK identified: {car}",shareSpecs:"⚡ {hp} hp · 0–100 in {s} s",shareCta:"Scan your own rides 👇",
+    copied:"Copied",copyManual:"Copy manually",shareUnavailable:"Sharing unavailable",
+    cameraNotReady:"Camera is not ready yet",noCarFound:"No car found in the photo",
+    noCameraAccess:"Camera access denied: {e}",
+    botLinkTitle:"URL FOR BOTFATHER",copyUrl:"COPY URL",urlCopied:"URL copied",
+    httpsWarn:"This page is not on HTTPS. Telegram only launches mini apps over HTTPS — use the GitHub Pages link.",
+    step1:"Copy the URL with the button above — it works, since this page opened.",
+    step2:"In Telegram open @BotFather → /mybots → your bot → Bot Settings → Menu Button → Configure menu button.",
+    step3:"Paste the full URL including the trailing slash. Letter case matters.",
+    step4:"If you launch via t.me/bot/app — edit the Web App URL in /newapp, not just the menu button.",
+    step5:"Fully close the mini app and reopen it: Telegram caches the old URL.",
+    pagesNote:"Also check: the repo is public, Settings → Pages → Source: Deploy from a branch, branch main, folder /root. The file must sit in the root, not in a nested folder.",
+    langTitle:"INTERFACE LANGUAGE",langRuSub:"Интерфейс и подсказки",langEnSub:"Interface and hints",
+    langNote:"Car makes and models stay in their original spelling so they are easier to match against the database.",
+    fatalTitle:"NEURAL NETWORKS FAILED TO LOAD",
+    fatalText:"TensorFlow.js libraries did not respond. Check your connection and reopen the page.",
+    reload:"RELOAD",
+    ttlSound:"Sound",ttlLang:"Language",ttlFs:"Fullscreen",ttlFlip:"Flip camera",ttlShot:"Scan frame",ttlNative:"Native camera",
+    bodies:{"Sedan":"Sedan","SUV":"SUV","Coupe":"Coupe","Convertible":"Convertible","Hatchback":"Hatchback","Wagon":"Wagon","Van":"Van","Minivan":"Minivan","Crew Cab":"Crew cab pickup","Regular Cab":"Regular cab pickup","Extended Cab":"Extended cab pickup","Quad Cab":"Quad cab pickup","Club Cab":"Club cab pickup","SuperCab":"SuperCab pickup"}
+  }
+};
+let LANG=(()=>{
+  try{const s=localStorage.getItem("waink_lang");if(s&&I18N[s])return s}catch(e){}
+  const n=(navigator.language||"ru").toLowerCase();
+  return n.startsWith("ru")?"ru":"en";
 })();
+function t(key,vars){
+  let s=(I18N[LANG]&&I18N[LANG][key])!=null?I18N[LANG][key]:(I18N.ru[key]!=null?I18N.ru[key]:key);
+  if(typeof s!=="string")return s;
+  if(vars)for(const k in vars)s=s.split("{"+k+"}").join(vars[k]);
+  return s;
+}
+function bodyRu(b){return b?(I18N[LANG].bodies[b]||b):null}
+function setLang(l,announce){
+  if(!I18N[l])return;
+  LANG=l;
+  try{localStorage.setItem("waink_lang",l)}catch(e){}
+  document.documentElement.lang=l;
+  document.title=t("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  $("buildStamp").textContent=t("buildPrefix")+" "+BUILD;
+  $("introLangBtn").textContent=t("languageBtn");
+  $("langBtn").textContent=l.toUpperCase();
+  $("soundBtn").title=t("ttlSound");$("langBtn").title=t("ttlLang");
+  $("fsBtn").title=t("ttlFs");$("flip").title=t("ttlFlip");
+  $("shutter").title=t("ttlShot");
+  document.querySelectorAll(".miniCapture").forEach(el=>el.title=t("ttlNative"));
+  document.querySelectorAll(".langOpt").forEach(el=>el.classList.toggle("active",el.dataset.lang===l));
+  if(!running)setStatus(t("aim"),0);
+  if(current)renderCard();
+  renderGarage();
+  if(TGA.active&&current&&!$("card").hidden)TGA.main(t("scanAgain"),rescan);
+  if(announce){toast(l==="ru"?"Язык: Русский":"Language: English");TGA.notify("success")}
+}
+
+/* ==================== данные ==================== */
+const MAKES=["AM General","Aston Martin","Land Rover","Rolls-Royce","Mercedes-Benz","Acura","Audi","BMW","Bentley","Bugatti","Buick","Cadillac","Chevrolet","Chrysler","Daewoo","Dodge","Eagle","FIAT","Ferrari","Fisker","Ford","GMC","Geo","HUMMER","Honda","Hyundai","Infiniti","Isuzu","Jaguar","Jeep","Lamborghini","Lincoln","MINI","Maybach","Mazda","McLaren","Mitsubishi","Nissan","Plymouth","Porsche","Ram","Scion","Spyker","Suzuki","Tesla","Toyota","Volkswagen","Volvo","smart"];
+const BODIES=["Crew Cab","Regular Cab","Extended Cab","Quad Cab","Club Cab","SuperCab","Minivan","Convertible","Hatchback","Sedan","SUV","Coupe","Wagon","Van"];
+const DB=`AM General Hummer SUV 2000|1992–2006|6.5 V8 TD|195|13.5|133|4WD|4AT
+Acura RL Sedan 2012|2005–2012|3.7 V6|300|6.2|240|AWD|6AT
+Acura TL Sedan 2012|2009–2014|3.5 / 3.7 V6|280–305|5.9|240|FWD/AWD|6MT/6AT
+Acura TL Type-S 2008|2007–2008|3.5 V6|286|5.8|240|FWD|6MT/5AT
+Acura TSX Sedan 2012|2009–2014|2.4 I4|201|7.0|230|FWD|6MT/5AT
+Acura Integra Type R 2001|1997–2001|1.8 I4 VTEC|195|6.7|234|FWD|5MT
+Acura ZDX Hatchback 2012|2009–2013|3.7 V6|300|6.4|210|AWD|6AT
+Aston Martin V8 Vantage Convertible 2012|2005–2017|4.7 V8|420–430|4.9|288|RWD|6MT/6AT
+Aston Martin V8 Vantage Coupe 2012|2005–2017|4.7 V8|420–430|4.8|290|RWD|6MT/6AT
+Aston Martin Virage Convertible 2012|2011–2012|6.0 V12|490|4.6|295|RWD|6AT
+Aston Martin Virage Coupe 2012|2011–2012|6.0 V12|490|4.6|295|RWD|6AT
+Audi RS 4 Convertible 2008|2006–2008|4.2 V8|420|4.9|250|AWD|6MT
+Audi A5 Coupe 2012|2007–2016|2.0 TFSI / 3.2 V6|211–265|6.4|240|FWD/AWD|6MT/CVT
+Audi TTS Coupe 2012|2008–2014|2.0 TFSI|272|5.2|250|AWD|6MT/S-tronic
+Audi R8 Coupe 2012|2007–2015|4.2 V8 / 5.2 V10|430–525|3.9|316|AWD|6MT/R-tronic
+Audi V8 Sedan 1994|1988–1994|3.6 / 4.2 V8|250–280|7.6|235|AWD|5MT/4AT
+Audi 100 Sedan 1994|1990–1994|2.0–2.8|115–174|9.5|210|FWD/AWD|5MT/4AT
+Audi 100 Wagon 1994|1990–1994|2.0–2.8|115–174|9.8|205|FWD/AWD|5MT/4AT
+Audi TT Hatchback 2011|2006–2014|2.0 TFSI / 3.2 VR6|200–250|6.4|240|FWD/AWD|6MT/S-tronic
+Audi S6 Sedan 2011|2006–2011|5.2 V10|435|5.2|250|AWD|6AT
+Audi S5 Convertible 2012|2009–2017|3.0 TFSI V6|333|5.6|250|AWD|7DSG
+Audi S5 Coupe 2012|2007–2017|4.2 V8 / 3.0 TFSI|333–354|5.1|250|AWD|6MT/7DSG
+Audi S4 Sedan 2012|2009–2016|3.0 TFSI V6|333|5.1|250|AWD|6MT/7DSG
+Audi S4 Sedan 2007|2005–2008|4.2 V8|340|5.3|250|AWD|6MT/6AT
+Audi TT RS Coupe 2012|2009–2014|2.5 TFSI I5|340|4.5|280|AWD|6MT
+BMW ActiveHybrid 5 Sedan 2012|2012–2016|3.0 I6 + электро|340|5.9|250|RWD|8AT
+BMW 1 Series Convertible 2012|2007–2013|2.0 / 3.0 I6|143–306|6.0|250|RWD|6MT/6AT
+BMW 1 Series Coupe 2012|2007–2013|2.0 / 3.0 I6|143–306|5.8|250|RWD|6MT/6AT
+BMW 3 Series Sedan 2012|2005–2012|2.0–3.0|143–306|5.6|250|RWD/AWD|6MT/6AT
+BMW 3 Series Wagon 2012|2005–2012|2.0–3.0|143–306|5.8|250|RWD/AWD|6MT/6AT
+BMW 6 Series Convertible 2007|2004–2010|4.4 / 4.8 V8|333–367|5.5|250|RWD|6AT/SMG
+BMW X5 SUV 2007|2006–2013|3.0 I6 / 4.8 V8|272–355|6.5|240|AWD|6AT
+BMW X6 SUV 2012|2008–2014|3.0 / 4.4 TT|306–407|5.4|250|AWD|6AT/8AT
+BMW M3 Coupe 2012|2007–2013|4.0 V8|420|4.8|250|RWD|6MT/7DCT
+BMW M5 Sedan 2010|2005–2010|5.0 V10|507|4.7|250|RWD|7SMG
+BMW M6 Convertible 2010|2006–2010|5.0 V10|507|4.8|250|RWD|7SMG
+BMW X3 SUV 2012|2010–2017|2.0 / 3.0|184–306|6.7|230|AWD|8AT
+BMW Z4 Convertible 2012|2009–2016|2.0 / 3.0|156–340|5.2|250|RWD|6MT/7DCT
+Bentley Continental Supersports Conv. Convertible 2012|2010–2013|6.0 W12 TT|630|4.2|325|AWD|6AT
+Bentley Arnage Sedan 2009|1998–2009|6.75 V8 TT|500|5.5|270|RWD|6AT
+Bentley Mulsanne Sedan 2011|2010–2020|6.75 V8 TT|505–512|5.3|296|RWD|8AT
+Bentley Continental GT Coupe 2012|2011–2018|6.0 W12 TT|575|4.6|318|AWD|6AT
+Bentley Continental GT Coupe 2007|2003–2011|6.0 W12 TT|560|4.8|318|AWD|6AT
+Bentley Continental Flying Spur Sedan 2007|2005–2013|6.0 W12 TT|560|5.2|312|AWD|6AT
+Bugatti Veyron 16.4 Convertible 2009|2009–2015|8.0 W16 quad-turbo|1001|2.7|407|AWD|7DSG
+Bugatti Veyron 16.4 Coupe 2009|2005–2011|8.0 W16 quad-turbo|1001|2.5|407|AWD|7DSG
+Buick Regal GS 2012|2011–2017|2.0 turbo|270|6.7|240|FWD|6MT/6AT
+Buick Rainier SUV 2007|2004–2007|5.3 V8|300|7.5|190|AWD|4AT
+Buick Verano Sedan 2012|2011–2017|2.4 I4|180|8.5|200|FWD|6AT
+Buick Enclave SUV 2012|2008–2017|3.6 V6|288|8.0|190|FWD/AWD|6AT
+Cadillac CTS-V Sedan 2012|2009–2015|6.2 V8 supercharged|556|4.1|308|RWD|6MT/6AT
+Cadillac SRX SUV 2012|2010–2016|3.6 V6|308|7.5|200|FWD/AWD|6AT
+Cadillac Escalade EXT Crew Cab 2007|2007–2013|6.2 V8|403|6.8|180|AWD|6AT
+Chevrolet Silverado 1500 Hybrid Crew Cab 2012|2009–2013|6.0 V8 hybrid|332|8.5|180|RWD/4WD|4AT
+Chevrolet Corvette Convertible 2012|2005–2013|6.2 V8|430–436|4.3|290|RWD|6MT/6AT
+Chevrolet Corvette ZR1 2012|2009–2013|6.2 V8 supercharged|638|3.4|330|RWD|6MT
+Chevrolet Corvette Ron Fellows Edition Z06 2007|2007|7.0 V8|505|3.7|318|RWD|6MT
+Chevrolet Traverse SUV 2012|2009–2017|3.6 V6|288|8.0|190|FWD/AWD|6AT
+Chevrolet Camaro Convertible 2012|2011–2015|3.6 V6 / 6.2 V8|323–426|5.2|250|RWD|6MT/6AT
+Chevrolet HHR SS 2010|2008–2010|2.0 turbo|260|6.3|240|FWD|5MT/4AT
+Chevrolet Impala Sedan 2007|2006–2013|3.5–5.3 V8|211–303|7.0|210|FWD|4AT
+Chevrolet Tahoe Hybrid SUV 2012|2008–2013|6.0 V8 hybrid|332|8.5|180|RWD/4WD|4AT
+Chevrolet Sonic Sedan 2012|2012–2020|1.8 / 1.4 turbo|138|8.5|190|FWD|5MT/6AT
+Chevrolet Express Cargo Van 2007|1996–2024|4.3 V6 – 6.0 V8|195–324|9.0|175|RWD|4AT
+Chevrolet Avalanche Crew Cab 2012|2007–2013|5.3 V8|320|7.5|180|RWD/4WD|6AT
+Chevrolet Cobalt SS 2010|2008–2010|2.0 turbo|260|5.7|250|FWD|5MT
+Chevrolet Malibu Hybrid Sedan 2010|2008–2010|2.4 + электро|164|9.5|180|FWD|4AT
+Chevrolet TrailBlazer SS 2009|2006–2009|6.0 V8|395|5.8|208|RWD/AWD|4AT
+Chevrolet Silverado 2500HD Regular Cab 2012|2011–2014|6.0 V8 / 6.6 TD|360–397|8.0|170|RWD/4WD|6AT
+Chevrolet Silverado 1500 Classic Extended Cab 2007|2007|4.8 / 5.3 V8|295–315|7.5|180|RWD/4WD|4AT
+Chevrolet Express Van 2007|1996–2024|4.3 V6 – 6.0 V8|195–324|9.5|170|RWD|4AT
+Chevrolet Monte Carlo Coupe 2007|2006–2007|3.5 V6 / 5.3 V8|211–303|7.0|210|FWD|4AT
+Chevrolet Malibu Sedan 2007|2004–2007|2.2 I4 / 3.5 V6|145–200|8.0|200|FWD|4AT
+Chevrolet Silverado 1500 Extended Cab 2012|2007–2013|4.3 V6 – 6.2 V8|195–403|7.0|180|RWD/4WD|4AT/6AT
+Chevrolet Silverado 1500 Regular Cab 2012|2007–2013|4.3 V6 – 6.2 V8|195–403|7.0|180|RWD/4WD|4AT/6AT
+Chrysler Aspen SUV 2009|2007–2009|4.7 / 5.7 V8|235–335|8.0|190|RWD/4WD|5AT
+Chrysler Sebring Convertible 2010|2007–2010|2.4 / 3.5|173–235|8.5|200|FWD|4AT/6AT
+Chrysler Town and Country Minivan 2012|2008–2016|3.6 / 4.0 V6|251–283|8.5|190|FWD|6AT
+Chrysler 300 SRT-8 2010|2006–2010|6.1 V8 HEMI|425|5.0|270|RWD|5AT
+Chrysler Crossfire Convertible 2008|2004–2008|3.2 V6 / SC|215–330|6.5|250|RWD|6MT/5AT
+Chrysler PT Cruiser Convertible 2008|2005–2008|2.4 / 2.4 turbo|150–230|7.5|200|FWD|5MT/4AT
+Daewoo Nubira Wagon 2002|1997–2002|1.6 / 2.0|106–133|10.5|185|FWD|5MT/4AT
+Dodge Caliber Wagon 2012|2007–2012|1.8–2.4|148–172|9.5|190|FWD|5MT/CVT
+Dodge Caliber Wagon 2007|2007–2012|1.8–2.4 / SRT4 2.4T|148–285|6.5|240|FWD|5MT/CVT
+Dodge Caravan Minivan 1997|1996–2000|2.4–3.8|150–166|10.0|180|FWD|4AT
+Dodge Ram Pickup 3500 Crew Cab 2010|2009–2012|5.7 V8 / 6.7 I6 TD|350–383|8.0|170|RWD/4WD|6MT/6AT
+Dodge Ram Pickup 3500 Quad Cab 2009|2009–2012|5.7 V8 / 6.7 I6 TD|350–383|8.0|170|RWD/4WD|6MT/6AT
+Dodge Sprinter Cargo Van 2009|2003–2009|2.7 I5 / 3.0 V6 TD|154–184|11.0|160|RWD|5AT
+Dodge Journey SUV 2012|2009–2020|2.4 / 3.6 V6|173–283|8.5|190|FWD/AWD|4AT/6AT
+Dodge Dakota Crew Cab 2010|2005–2011|3.7 V6 / 4.7 V8|210–302|7.5|180|RWD/4WD|6MT/5AT
+Dodge Dakota Club Cab 2007|2005–2011|3.7 V6 / 4.7 V8|210–302|7.5|180|RWD/4WD|6MT/5AT
+Dodge Magnum Wagon 2008|2005–2008|2.7–6.1 V8|190–425|5.1|250|RWD/AWD|5AT
+Dodge Challenger SRT8 2011|2008–2014|6.1 / 6.4 V8|425–470|4.6|270|RWD|6MT/5AT
+Dodge Durango SUV 2012|2011–2024|3.6 V6 / 5.7 V8|290–360|7.5|190|RWD/AWD|5AT/6AT
+Dodge Durango SUV 2007|2004–2009|3.7 / 4.7 / 5.7|210–335|8.0|190|RWD/4WD|4AT/5AT
+Dodge Charger Sedan 2012|2011–2014|3.6 V6 / 5.7 V8|292–370|6.0|240|RWD/AWD|5AT
+Dodge Charger SRT-8 2009|2006–2010|6.1 V8 HEMI|425|5.0|270|RWD|5AT
+Eagle Talon Hatchback 1998|1995–1998|2.0 / 2.0 turbo|140–210|6.5|225|FWD/AWD|5MT/4AT
+FIAT 500 Abarth 2012|2012–2019|1.4 turbo|160|7.4|205|FWD|5MT
+FIAT 500 Convertible 2012|2009–2020|1.2 / 1.4|69–100|10.5|180|FWD|5MT/6AT
+Ferrari FF Coupe 2012|2011–2016|6.3 V12|660|3.7|335|AWD|7DCT
+Ferrari California Convertible 2012|2008–2014|4.3 V8|460–490|3.9|310|RWD|7DCT
+Ferrari 458 Italia Convertible 2012|2011–2015|4.5 V8|570|3.4|320|RWD|7DCT
+Ferrari 458 Italia Coupe 2012|2009–2015|4.5 V8|570|3.4|325|RWD|7DCT
+Fisker Karma Sedan 2012|2011–2012|2.0T + 2 электро|403|5.9|200|RWD|1AT
+Ford F-450 Super Duty Crew Cab 2012|2011–2014|6.7 V8 TD|400|8.5|165|RWD/4WD|6AT
+Ford Mustang Convertible 2007|2005–2009|4.0 V6 / 4.6 V8|210–300|5.5|240|RWD|5MT/5AT
+Ford Freestar Minivan 2007|2004–2007|3.9 / 4.2 V6|193–201|10.0|180|FWD|4AT
+Ford Expedition EL SUV 2009|2007–2017|5.4 V8|300|8.5|180|RWD/4WD|6AT
+Ford Edge SUV 2012|2011–2014|3.5 / 3.7 V6|285–305|7.5|200|FWD/AWD|6AT
+Ford Ranger SuperCab 2011|1998–2011|2.3 I4 / 4.0 V6|143–207|8.5|175|RWD/4WD|5MT/5AT
+Ford GT Coupe 2006|2005–2006|5.4 V8 supercharged|550|3.5|330|RWD|6MT
+Ford F-150 Regular Cab 2012|2009–2014|3.7 V6 / 5.0 V8 / 6.2|302–411|6.5|180|RWD/4WD|6AT
+Ford F-150 Regular Cab 2007|2004–2008|4.2 V6 / 4.6 / 5.4 V8|202–300|7.5|180|RWD/4WD|5MT/4AT
+Ford Focus Sedan 2007|2005–2011|2.0 I4|140|9.0|190|FWD|5MT/4AT
+Ford E-Series Wagon Van 2012|1961–2014|4.6 V8 – 6.8 V10|225–305|10.0|165|RWD|4AT/5AT
+Ford Fiesta Sedan 2012|2011–2019|1.6 I4|120|9.5|190|FWD|5MT/6DCT
+GMC Terrain SUV 2012|2010–2017|2.4 I4 / 3.0 V6|182–264|8.5|190|FWD/AWD|6AT
+GMC Savana Van 2012|1996–2024|4.3 V6 – 6.6 V8|195–324|9.5|170|RWD|4AT/6AT
+GMC Yukon Hybrid SUV 2012|2008–2013|6.0 V8 hybrid|332|8.5|180|RWD/4WD|4AT
+GMC Acadia SUV 2012|2007–2016|3.6 V6|288|8.0|190|FWD/AWD|6AT
+GMC Canyon Extended Cab 2012|2004–2012|2.9 / 3.7 / 5.3 V8|185–300|7.5|180|RWD/4WD|5MT/4AT
+Geo Metro Convertible 1993|1989–1993|1.0 I3|55|15.0|145|FWD|5MT/3AT
+HUMMER H3T Crew Cab 2010|2009–2010|3.7 I5 / 5.3 V8|242–300|8.0|180|4WD|5MT/4AT
+HUMMER H2 SUT Crew Cab 2009|2005–2009|6.2 V8|393|7.0|180|4WD|6AT
+Honda Odyssey Minivan 2012|2011–2017|3.5 V6|248|8.5|190|FWD|5AT/6AT
+Honda Odyssey Minivan 2007|2005–2010|3.5 V6|244|8.8|190|FWD|5AT
+Honda Accord Coupe 2012|2008–2012|2.4 I4 / 3.5 V6|190–271|6.5|220|FWD|5MT/5AT
+Honda Accord Sedan 2012|2008–2012|2.4 I4 / 3.5 V6|190–271|7.0|215|FWD|5MT/5AT
+Hyundai Veloster Hatchback 2012|2011–2017|1.6 GDI|138|9.5|200|FWD|6MT/6DCT
+Hyundai Santa Fe SUV 2012|2010–2012|2.4 / 3.5 V6|175–276|8.0|200|FWD/AWD|6AT
+Hyundai Tucson SUV 2012|2010–2015|2.0 / 2.4|165–176|9.5|190|FWD/AWD|5MT/6AT
+Hyundai Veracruz SUV 2012|2007–2012|3.8 V6|260|8.5|200|FWD/AWD|6AT
+Hyundai Sonata Hybrid Sedan 2012|2011–2014|2.4 + электро|206|8.5|195|FWD|6AT
+Hyundai Elantra Sedan 2007|2006–2010|2.0 I4|138|9.5|190|FWD|5MT/4AT
+Hyundai Accent Sedan 2012|2011–2017|1.6 GDI|138|9.5|190|FWD|6MT/6AT
+Hyundai Genesis Sedan 2012|2008–2014|3.8 V6 / 4.6 / 5.0 V8|290–430|5.5|240|RWD|6AT/8AT
+Hyundai Sonata Sedan 2012|2010–2014|2.4 / 2.0 turbo|198–274|7.5|220|FWD|6MT/6AT
+Hyundai Elantra Touring Hatchback 2012|2009–2012|2.0 I4|138|9.5|190|FWD|5MT/4AT
+Hyundai Azera Sedan 2012|2011–2017|3.3 V6|293|7.0|230|FWD|6AT
+Infiniti G Coupe IPL 2012|2010–2013|3.7 V6|348|5.5|250|RWD|6MT/7AT
+Infiniti QX56 SUV 2011|2011–2013|5.6 V8|400|6.5|210|RWD/4WD|7AT
+Isuzu Ascender SUV 2008|2003–2008|4.2 I6 / 5.3 V8|285–300|8.0|190|RWD/4WD|4AT
+Jaguar XK XKR 2012|2006–2014|5.0 V8 supercharged|510|4.8|280|RWD|6AT
+Jeep Patriot SUV 2012|2007–2017|2.0 / 2.4|158–172|10.0|180|FWD/4WD|5MT/CVT
+Jeep Wrangler SUV 2012|2007–2018|3.6 V6|285|7.5|175|4WD|6MT/5AT
+Jeep Liberty SUV 2012|2008–2012|3.7 V6|210|9.0|180|RWD/4WD|4AT
+Jeep Grand Cherokee SUV 2012|2011–2021|3.6 V6 / 5.7 V8|290–360|7.5|200|RWD/4WD|5AT/6AT
+Jeep Compass SUV 2012|2007–2016|2.0 / 2.4|158–172|10.0|180|FWD/4WD|5MT/CVT
+Lamborghini Reventon Coupe 2008|2008–2009|6.5 V12|650|3.4|340|AWD|6 e-gear
+Lamborghini Aventador Coupe 2012|2011–2016|6.5 V12|700|2.9|350|AWD|7 ISR
+Lamborghini Gallardo LP 570-4 Superleggera 2012|2010–2013|5.2 V10|570|3.4|325|AWD|6MT/e-gear
+Lamborghini Diablo Coupe 2001|1990–2001|6.0 V12|550|3.9|320|RWD/AWD|5MT
+Land Rover Range Rover SUV 2012|2002–2012|5.0 V8 / SC|375–510|6.2|225|4WD|6AT/8AT
+Land Rover LR2 SUV 2012|2007–2015|3.2 I6|230|8.5|200|AWD|6AT
+Lincoln Town Car Sedan 2011|1998–2011|4.6 V8|239|8.5|190|RWD|4AT
+MINI Cooper Roadster Convertible 2012|2012–2015|1.6 / 1.6T|121–208|6.5|235|FWD|6MT/6AT
+Maybach Landaulet Convertible 2012|2008–2012|6.0 V12 TT|612|5.0|250|RWD|5AT
+Mazda Tribute SUV 2011|2008–2011|2.5 I4 / 3.0 V6|171–200|9.0|190|FWD/AWD|5MT/6AT
+McLaren MP4-12C Coupe 2012|2011–2014|3.8 V8 twin-turbo|600–625|3.1|333|RWD|7DCT
+Mercedes-Benz 300-Class Convertible 1993|1990–1993|3.0 I6|228|8.5|230|RWD|5MT/4AT
+Mercedes-Benz C-Class Sedan 2012|2007–2014|1.8T – 6.2 V8|156–457|5.0|250|RWD/AWD|6MT/7AT
+Mercedes-Benz SL-Class Coupe 2009|2008–2011|5.5 V8|382|5.4|250|RWD|7AT
+Mercedes-Benz E-Class Sedan 2012|2009–2016|2.0T – 6.2 V8|184–525|4.5|250|RWD/AWD|7AT
+Mercedes-Benz S-Class Sedan 2012|2005–2013|3.0 TD – 6.0 V12|235–517|4.6|250|RWD/AWD|7AT
+Mercedes-Benz Sprinter Van 2012|2006–2018|2.1 I4 / 3.0 V6 TD|129–184|11.0|160|RWD|6MT/5AT
+Mitsubishi Lancer Sedan 2012|2007–2017|2.0 / 2.4|148–168|9.0|205|FWD|5MT/CVT
+Nissan Leaf Hatchback 2012|2010–2017|электро 24 кВт·ч|109|11.5|145|FWD|1AT
+Nissan NV Passenger Van 2012|2011–2021|4.0 V6 / 5.6 V8|261–317|9.0|175|RWD|5AT
+Nissan Juke Hatchback 2012|2010–2017|1.6 turbo|188|7.8|200|FWD/AWD|6MT/CVT
+Nissan 240SX Coupe 1998|1995–1998|2.4 I4|155|8.0|200|RWD|5MT/4AT
+Plymouth Neon Coupe 1999|1995–1999|2.0 I4|132–150|8.5|200|FWD|5MT/3AT
+Porsche Panamera Sedan 2012|2009–2016|3.6 V6 / 4.8 V8|300–550|4.0|303|RWD/AWD|6MT/7PDK
+Ram C/V Cargo Van Minivan 2012|2012|3.6 V6|283|8.5|190|FWD|6AT
+Rolls-Royce Phantom Drophead Coupe Convertible 2012|2007–2016|6.75 V12|453|5.9|240|RWD|6AT/8AT
+Rolls-Royce Ghost Sedan 2012|2010–2020|6.6 V12 TT|563|4.9|250|RWD|8AT
+Rolls-Royce Phantom Sedan 2012|2003–2017|6.75 V12|453|5.9|240|RWD|6AT/8AT
+Scion xD Hatchback 2012|2008–2014|1.8 I4|128|9.5|185|FWD|5MT/4AT
+Spyker C8 Convertible 2009|2000–2010|4.2 V8|400–450|4.5|300|RWD|6MT
+Spyker C8 Coupe 2009|2000–2010|4.2 V8|400–450|4.5|300|RWD|6MT
+Suzuki Aerio Sedan 2007|2002–2007|2.3 I4|155|9.0|190|FWD/AWD|5MT/4AT
+Suzuki Kizashi Sedan 2012|2009–2014|2.4 I4|180–185|8.0|205|FWD/AWD|6MT/CVT
+Suzuki SX4 Hatchback 2012|2006–2014|2.0 I4|143–150|9.5|185|FWD/AWD|5MT/CVT
+Suzuki SX4 Sedan 2012|2006–2014|2.0 I4|143–150|9.5|185|FWD/AWD|5MT/CVT
+Tesla Model S Sedan 2012|2012–2016|электро 60–85 кВт·ч|302–416|4.4|225|RWD|1AT
+Toyota Sequoia SUV 2012|2008–2022|4.6 / 5.7 V8|310–381|6.8|190|RWD/4WD|6AT
+Toyota Camry Sedan 2012|2011–2017|2.5 I4 / 3.5 V6|178–268|7.0|210|FWD|6MT/6AT
+Toyota Corolla Sedan 2012|2008–2013|1.8 I4|132|10.0|190|FWD|5MT/4AT
+Toyota 4Runner SUV 2012|2009–2024|4.0 V6|270|7.8|190|RWD/4WD|5AT
+Volkswagen Golf Hatchback 2012|2008–2012|1.4 TSI / 2.0 GTI|122–200|6.9|235|FWD|6MT/DSG
+Volkswagen Golf Hatchback 1991|1983–1992|1.3–1.8 GTI|55–139|8.5|200|FWD|5MT/3AT
+Volkswagen Beetle Hatchback 2012|2011–2019|1.2 TSI / 2.0 TSI|105–200|7.5|225|FWD|6MT/DSG
+Volvo C30 Hatchback 2012|2006–2013|1.6 – 2.5 T5|100–230|7.0|230|FWD|5MT/5AT
+Volvo 240 Sedan 1993|1974–1993|2.0 / 2.3 I4|110–155|11.0|180|RWD|5MT/4AT
+Volvo XC90 SUV 2007|2002–2014|2.5T / 3.2 / 4.4 V8|208–311|7.5|210|AWD|5AT/6AT
+smart fortwo Convertible 2012|2007–2014|1.0 I3|71–98|10.9|145|RWD|5AT`;
+const CAR_ROWS=DB.trim().split("\n").map(l=>{const p=l.split("|");return [p[0],p[1],p[2],p[3],+p[4],+p[5],p[6],p[7]];});
+
+/* ==================== Telegram ==================== */
+const TGA=(function(){
+  const tg=window.Telegram&&window.Telegram.WebApp, active=!!(tg&&tg.initData);
+  const ver=v=>active&&tg.isVersionAtLeast&&tg.isVersionAtLeast(v);
+  const api={active,tg};
+  api.impact=s=>{try{if(ver("6.1"))tg.HapticFeedback.impactOccurred(s||"light")}catch(e){}};
+  api.notify=t=>{try{if(ver("6.1"))tg.HapticFeedback.notificationOccurred(t)}catch(e){}};
+  api.select=()=>{try{if(ver("6.1"))tg.HapticFeedback.selectionChanged()}catch(e){}};
+  let bc=null,mc=null;
+  api.back=cb=>{if(!ver("6.1"))return;try{if(bc)tg.BackButton.offClick(bc);bc=cb;tg.BackButton.onClick(cb);tg.BackButton.show()}catch(e){}};
+  api.backHide=()=>{if(!ver("6.1"))return;try{if(bc)tg.BackButton.offClick(bc);bc=null;tg.BackButton.hide()}catch(e){}};
+  api.main=(txt,cb)=>{if(!ver("6.0"))return;try{if(mc)tg.MainButton.offClick(mc);mc=cb;tg.MainButton.onClick(cb);tg.MainButton.setParams({text:txt,color:"#ff2e88",text_color:"#170009",is_active:true,is_visible:true})}catch(e){}};
+  api.mainHide=()=>{if(!ver("6.0"))return;try{if(mc)tg.MainButton.offClick(mc);mc=null;tg.MainButton.hide()}catch(e){}};
+  api.cloudGet=k=>new Promise(r=>{if(!ver("6.9"))return r(null);try{tg.CloudStorage.getItem(k,(e,v)=>{if(e||!v)return r(null);try{r(JSON.parse(v))}catch(x){r(null)}})}catch(x){r(null)}});
+  api.cloudSet=(k,v)=>new Promise(r=>{if(!ver("6.9"))return r(false);try{tg.CloudStorage.setItem(k,JSON.stringify(v),e=>r(!e))}catch(x){r(false)}});
+  api.share=(text,url)=>{if(!active)return false;try{tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));return true}catch(e){return false}};
+  function vp(){if(!active)return;const r=document.documentElement.style;
+    r.setProperty("--vh",(tg.viewportStableHeight||tg.viewportHeight||innerHeight)+"px");
+    const sa=tg.contentSafeAreaInsets||tg.safeAreaInsets||{top:0,bottom:0};
+    r.setProperty("--st",(sa.top||0)+"px");r.setProperty("--sb",(sa.bottom||0)+"px");
+    dispatchEvent(new Event("waink:viewport"))}
+  api.canFullscreen=()=>ver("8.0");
+  api.toggleFullscreen=()=>{if(!ver("8.0"))return;try{tg.isFullscreen?tg.exitFullscreen():tg.requestFullscreen()}catch(e){}};
+  if(active){document.body.classList.add("in-tg");
+    try{tg.ready();tg.expand()}catch(e){}
+    try{if(ver("7.7"))tg.disableVerticalSwipes()}catch(e){}
+    try{tg.setHeaderColor("#0b0713");tg.setBackgroundColor("#0b0713")}catch(e){}
+    try{if(ver("7.10"))tg.setBottomBarColor("#0b0713")}catch(e){}
+    vp();try{tg.onEvent("viewportChanged",vp);tg.onEvent("fullscreenChanged",vp);tg.onEvent("safeAreaChanged",vp);tg.onEvent("contentSafeAreaChanged",vp)}catch(e){}}
+  return api;
+})();
+
+/* ==================== приложение ==================== */
+const CFG={detMs:160,detScore:.45,size:224,ema:.35,lockConf:.55,lockFrames:5,demoMs:2200};
+function $(id){return document.getElementById(id)}
+const video=$("cam"),hud=$("hud"),ctx=hud.getContext("2d");
+const crop=document.createElement("canvas");crop.width=crop.height=CFG.size;
+const cctx=crop.getContext("2d",{willReadFrequently:true});
+let detector=null,classifier=null,labels=CAR_ROWS.map(r=>r[0]);
+let stream=null,facing="environment",running=false,busy=false;
+let ema=null,bestIdx=-1,stable=0,lastDet=0,carSince=0,box=null,audio=null,current=null;
+let soundOn=localStorage.getItem("waink_sound")!=="0";
+let bootKey="loading",bootVars=null;
+const GKEY="waink_garage";
+
+function parseLabel(label){
+  let s=String(label).trim(),body=null;
+  const y=s.match(/(19|20)\d{2}$/),year=y?parseInt(y[0],10):null;
+  if(y)s=s.slice(0,y.index).trim();
+  for(const b of BODIES)if(s.endsWith(" "+b)){body=b;s=s.slice(0,-b.length-1).trim();break}
+  if(!body)for(const b of BODIES){const i=s.indexOf(" "+b+" ");if(i>=0){body=b;s=(s.slice(0,i)+s.slice(i+b.length+1)).trim();break}}
+  const make=MAKES.find(m=>s.startsWith(m+" "))||s.split(" ")[0];
+  return {make,model:s.slice(make.length).trim(),body,year};
+}
+const ROW_BY_LABEL=new Map(CAR_ROWS.map(r=>[r[0],r]));
+const ALIAS={vw:"volkswagen",mercedes:"mercedes benz",chevy:"chevrolet","range rover":"land rover",maruti:"maruti suzuki"};
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const canon=s=>{const n=norm(s);return ALIAS[n]||n};
+const toks=s=>norm(s).split(" ").filter(Boolean);
+function yr(s){const m=String(s||"").match(/(19|20)\d{2}/g);return m?[+m[0],m[1]?+m[1]:+m[0]]:null}
+function rowFor(label){
+  if(ROW_BY_LABEL.has(label))return ROW_BY_LABEL.get(label);
+  const p=parseLabel(label),cm=canon(p.model?p.make:""),ct=toks(p.model||p.make),y=yr(p.year);
+  if(!ct.length)return [label];
+  let best=null;
+  for(const row of CAR_ROWS){
+    const q=parseLabel(row[0]),dm=canon(q.make);
+    if(cm&&!(dm===cm||dm.includes(cm)||cm.includes(dm)))continue;
+    const dt=toks(q.model),inter=ct.filter(t=>dt.includes(t)).length;
+    if(!inter)continue;
+    let sc=inter/Math.max(ct.length,dt.length);
+    const dr=yr(row[1])||[q.year,q.year];
+    if(y&&dr[0]&&y[0]<=dr[1]&&y[1]>=dr[0])sc+=.3;
+    if(q.year&&y&&q.year>=y[0]&&q.year<=y[1])sc+=.2;
+    if(!best||sc>best.sc)best={row,sc};
+  }
+  return best&&best.sc>=.5?best.row:[label];
+}
+function engineText(s){
+  if(!s)return s;
+  return LANG==="en"?String(s).replace(/электро/g,"electric").replace(/кВт·ч/g,"kWh"):s;
+}
+function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(el._h);el._h=setTimeout(()=>el.hidden=true,2600)}
+function beep(){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audio.createOscillator(),g=audio.createGain();o.type="square";
+  o.frequency.setValueAtTime(880,audio.currentTime);o.frequency.exponentialRampToValueAtTime(1760,audio.currentTime+.12);
+  g.gain.setValueAtTime(.06,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.26)}catch(e){}}
+
+async function boot(){
+  $("linkUrl").textContent=new URL("./",location.href).href;
+  if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")$("httpsWarn").hidden=false;
+  if(typeof tf==="undefined"||typeof cocoSsd==="undefined"){$("fatal").hidden=false;$("intro").hidden=true;return}
+  try{
+    detector=await cocoSsd.load({base:"lite_mobilenet_v2"});
+    bootKey="detectorReady";$("bootStatus").textContent=t(bootKey);
+    try{
+      classifier=await tf.loadGraphModel("model/model.json");
+      const r=await fetch("model/labels.json",{cache:"no-store"});
+      if(r.ok)labels=await r.json();
+      const w=tf.zeros([1,CFG.size,CFG.size,3]);classifier.predict(w).dispose();w.dispose();
+    }catch(e){classifier=null}
+    $("mode").textContent=classifier?"NEURAL":"DEMO";
+    bootKey=classifier?"modelLoaded":"demoNoModel";bootVars=classifier?{n:labels.length}:null;
+    $("bootStatus").textContent=t(bootKey,bootVars);
+    $("startBtn").disabled=false;
+  }catch(e){bootKey="loadError";bootVars={e:e.message};$("bootStatus").textContent=t(bootKey,bootVars)}
+  syncGarage();
+}
+async function startCamera(){
+  running=false;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showNoCam();return}
+  try{
+    if(stream)stream.getTracks().forEach(x=>x.stop());
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}});
+    video.srcObject=stream;await video.play();
+    $("intro").hidden=true;$("app").hidden=false;$("noCam").hidden=true;$("shutter").disabled=false;
+    resizeHud();resetScan();running=true;TGA.impact("light");requestAnimationFrame(loop);
+  }catch(e){TGA.active?showNoCam():toast(t("noCameraAccess",{e:e.name}))}
+}
+function showNoCam(){$("intro").hidden=true;$("app").hidden=false;$("noCam").hidden=false;$("shutter").disabled=true;
+  TGA.notify("warning");TGA.back(()=>{$("app").hidden=true;$("intro").hidden=false;TGA.backHide()})}
+function resizeHud(){hud.width=video.clientWidth||innerWidth;hud.height=video.clientHeight||innerHeight}
+addEventListener("resize",resizeHud);addEventListener("waink:viewport",resizeHud);
+function mapBox(b){const s=Math.max(hud.width/video.videoWidth,hud.height/video.videoHeight);
+  return {x:b[0]*s+(hud.width-video.videoWidth*s)/2,y:b[1]*s+(hud.height-video.videoHeight*s)/2,w:b[2]*s,h:b[3]*s}}
+function drawHud(){
+  ctx.clearRect(0,0,hud.width,hud.height);if(!box||!video.videoWidth)return;
+  const o=mapBox(box.bbox),c=Math.min(o.w,o.h)*.22,x=o.x,y=o.y,w=o.w,h=o.h;
+  ctx.strokeStyle="#21e6ff";ctx.lineWidth=3;ctx.shadowColor="#21e6ff";ctx.shadowBlur=12;
+  const k=(px,py,dx,dy)=>{ctx.beginPath();ctx.moveTo(px+dx*c,py);ctx.lineTo(px,py);ctx.lineTo(px,py+dy*c);ctx.stroke()};
+  k(x,y,1,1);k(x+w,y,-1,1);k(x,y+h,1,-1);k(x+w,y+h,-1,-1);
+  const sy=y+(performance.now()/900%1)*h;
+  ctx.strokeStyle="#ff2e88";ctx.shadowColor="#ff2e88";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,sy);ctx.lineTo(x+w,sy);ctx.stroke();ctx.shadowBlur=0;
+}
+async function loop(ts){
+  if(!running)return;requestAnimationFrame(loop);drawHud();
+  if(busy||ts-lastDet<CFG.detMs||!video.videoWidth)return;
+  busy=true;lastDet=ts;
+  try{
+    const preds=await detector.detect(video,5);
+    const cars=preds.filter(p=>["car","truck","bus"].includes(p.class)&&p.score>CFG.detScore);
+    if(!cars.length){box=null;carSince=0;ema=null;stable=0;setStatus(t("aim"),0)}
+    else{
+      box=cars.sort((a,b)=>b.bbox[2]*b.bbox[3]-a.bbox[2]*a.bbox[3])[0];
+      if(!carSince)carSince=ts;
+      if(classifier)await classify();
+      else{setStatus(t("carInFrameDemo"),Math.min(1,(ts-carSince)/CFG.demoMs));
+        if(ts-carSince>CFG.demoMs){drawCrop(video,video.videoWidth,video.videoHeight);lockResult(Math.floor(Math.random()*labels.length),.99,true)}}
+    }
+  }catch(e){}
+  busy=false;
+}
+function drawCrop(src,vw,vh){let a=box.bbox,x=a[0],y=a[1],w=a[2],h=a[3];const px=w*.06,py=h*.06;
+  x=Math.max(0,x-px);y=Math.max(0,y-py);w=Math.min(vw-x,w+2*px);h=Math.min(vh-y,h+2*py);
+  cctx.drawImage(src,x,y,w,h,0,0,CFG.size,CFG.size)}
+async function classify(){
+  drawCrop(video,video.videoWidth,video.videoHeight);
+  const ten=tf.browser.fromPixels(crop).toFloat().expandDims(0);
+  const out=classifier.predict(ten),probs=await out.data();ten.dispose();out.dispose();
+  ema=ema?ema.map((v,i)=>v*(1-CFG.ema)+probs[i]*CFG.ema):Array.from(probs);
+  let top=0;for(let i=1;i<ema.length;i++)if(ema[i]>ema[top])top=i;
+  stable=(top===bestIdx&&ema[top]>CFG.lockConf)?stable+1:0;bestIdx=top;
+  setStatus(stable?t("scanning"):t("analyzing"),ema[top]);showCandidates();
+  if(stable>=CFG.lockFrames)lockResult(top,ema[top],false);
+}
+function setStatus(txt,c){$("statusText").textContent=txt;$("confBar").style.width=Math.round(c*100)+"%"}
+function showCandidates(){
+  if(!ema){$("cands").textContent="";return}
+  const idx=ema.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,3);
+  $("cands").innerHTML=idx.map(function(pair){const p=parseLabel(labels[pair[1]]);
+    return "<span>"+(p.model?p.make+" "+p.model:p.make)+" <b>"+Math.round(pair[0]*100)+"%</b></span>"}).join("");
+}
+function renderCard(){
+  if(!current)return;
+  const c=current,p=c.parsed,row=rowFor(c.label);
+  const exact=ROW_BY_LABEL.has(c.label),matched=row.length>1;
+  $("thumb").src=crop.toDataURL("image/jpeg",.7);
+  $("cMake").textContent=(p.model?p.make:t("recognized")).toUpperCase();
+  $("cModel").textContent=p.model||p.make;
+  $("cSub").textContent=[bodyRu(p.body),p.year?t("modelYear")+" "+p.year:null].filter(Boolean).join(" · ")||"—";
+  $("cConf").textContent=c.demo?"DEMO":Math.round(c.conf*100)+"%";
+  const specs=[[t("specYears"),row[1]],[t("specEngine"),engineText(row[2])],
+    [t("specPower"),row[3]?row[3]+" "+t("hp"):null],
+    [t("specAccel"),row[4]?row[4]+" "+t("sec"):null],
+    [t("specTop"),row[5]?row[5]+" "+t("kmh"):null],
+    [t("specDrive"),row[6]],[t("specGear"),row[7]],[t("specBody"),bodyRu(p.body)]];
+  $("cSpecs").innerHTML=specs.map(function(s){return "<div><span>"+s[0]+"</span><b>"+(s[1]||t("nd"))+"</b></div>"}).join("");
+  $("cAlt").textContent=c.demo?t("demoAlt"):matched&&!exact?t("fuzzyAlt"):!matched?t("noSpecsAlt"):"";
+  const chip=$("srcChip");chip.textContent=c.demo?"DEMO":t("localModel");chip.className="srcChip "+(c.demo?"":"neural");
+}
+function lockResult(idx,conf,demo){
+  running=false;
+  const label=labels[idx];
+  current={label,demo,conf,carIdx:idx,parsed:parseLabel(label)};
+  renderCard();
+  $("card").hidden=false;beep();TGA.notify("success");
+  if(TGA.active){TGA.main(t("scanAgain"),rescan);TGA.back(rescan)}
+}
+function resetScan(){ema=null;stable=0;bestIdx=-1;carSince=0;box=null;$("cands").textContent="";setStatus(t("aim"),0)}
+function rescan(){$("card").hidden=true;resetScan();TGA.mainHide();TGA.backHide();
+  if(!stream){$("app").hidden=true;$("intro").hidden=false;return}running=true;requestAnimationFrame(loop)}
+function garage(){try{return JSON.parse(localStorage.getItem(GKEY)||"[]")}catch(e){return []}}
+function persist(g){localStorage.setItem(GKEY,JSON.stringify(g.slice(0,24)))}
+async function syncGarage(){
+  if(!TGA.active)return;const cloud=await TGA.cloudGet("garage");if(!Array.isArray(cloud))return;
+  const local=garage(),seen=new Set(local.map(c=>c.label));let ch=false;
+  for(const c of cloud)if(c&&c.label&&!seen.has(c.label)){local.push({label:c.label,t:c.t||Date.now(),thumb:null});ch=true}
+  if(ch){local.sort((a,b)=>b.t-a.t);persist(local);renderGarage()}
+  $("syncBadge").textContent=t("syncTg");
+}
+async function pushGarage(){if(!TGA.active)return;
+  const ok=await TGA.cloudSet("garage",garage().map(c=>({label:c.label,t:c.t})));
+  $("syncBadge").textContent=ok?t("syncTg"):t("syncLocal")}
+function saveCar(label,thumb){
+  const g=garage();if(g.some(c=>c.label===label))return toast(t("alreadyInGarage"));
+  g.unshift({label,thumb,t:Date.now()});persist(g);renderGarage();pushGarage();TGA.notify("success");toast(t("addedToGarage"))}
+function renderGarage(){
+  const g=garage();$("gcount").textContent=g.length;
+  $("glist").innerHTML=g.map(function(c){const p=parseLabel(c.label);
+    const img=c.thumb?"<img src='"+c.thumb+"'>":"<div class='gph'>🚗</div>";
+    return "<div class='gitem'>"+img+"<div><b>"+(p.model?p.make+" "+p.model:p.make)+"</b><span>"+(p.year||"")+"</span></div></div>"}).join("")
+    ||"<p class='empty'>"+t("garageEmpty")+"</p>";
+  $("syncBadge").textContent=TGA.active?t("syncTg"):t("syncLocal");
+}
+function openGarage(){renderGarage();$("garage").hidden=false;TGA.select();if(TGA.active)TGA.back(closeGarage)}
+function closeGarage(){$("garage").hidden=true;TGA.backHide();if(current&&!$("card").hidden)TGA.back(rescan)}
+function openLang(){$("langPanel").hidden=false;TGA.select();if(TGA.active)TGA.back(closeLang)}
+function closeLang(){$("langPanel").hidden=true;TGA.backHide();if(current&&!$("card").hidden)TGA.back(rescan)}
+function shareResult(){
+  if(!current)return;const row=rowFor(current.label),url=new URL("./",location.href).href,p=current.parsed;
+  const car=p.model?p.make+" "+p.model:p.make;
+  const lines=[t("shareText",{car:car})];
+  const spec=[];if(row[3])spec.push(row[3]+" "+t("hp"));if(row[4])spec.push("0–100: "+row[4]+" "+t("sec"));
+  if(spec.length)lines.push("⚡ "+spec.join(" · "));
+  lines.push(t("shareCta"));
+  const text=lines.join("\n");
+  TGA.impact("light");
+  if(TGA.active&&TGA.share(text,url))return;
+  if(navigator.share)navigator.share({text,url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text+"\n"+url).then(()=>toast(t("copied")));
+  else toast(t("shareUnavailable"))}
+function snapFrame(){
+  if(!video.videoWidth)return toast(t("cameraNotReady"));TGA.impact("medium");
+  const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;
+  c.getContext("2d").drawImage(video,0,0);scanSource(c)}
+async function scanSource(c){
+  running=false;
+  const preds=await detector.detect(c,5),cars=preds.filter(p=>["car","truck","bus"].includes(p.class));
+  if(!cars.length){toast(t("noCarFound"));if(stream){running=true;requestAnimationFrame(loop)}return}
+  box=cars.sort((a,b)=>b.bbox[2]*b.bbox[3]-a.bbox[2]*a.bbox[3])[0];
+  drawCrop(c,c.width,c.height);
+  $("intro").hidden=true;$("app").hidden=false;$("noCam").hidden=true;
+  if(!classifier)return lockResult(Math.floor(Math.random()*labels.length),.99,true);
+  const ten=tf.browser.fromPixels(crop).toFloat().expandDims(0),out=classifier.predict(ten),probs=await out.data();
+  ten.dispose();out.dispose();
+  let top=0;for(let i=1;i<probs.length;i++)if(probs[i]>probs[top])top=i;
+  ema=Array.from(probs);lockResult(top,probs[top],false)}
+function scanPhoto(file){
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+    c.getContext("2d").drawImage(img,0,0);URL.revokeObjectURL(img.src);scanSource(c)};
+  img.src=URL.createObjectURL(file)}
+
+/* ==================== wiring ==================== */
+$("startBtn").disabled=true;
+$("startBtn").onclick=()=>{beep();startCamera()};
+$("again").onclick=rescan;
+$("save").onclick=()=>current&&saveCar(current.label,$("thumb").src);
+$("share").onclick=shareResult;
+$("shutter").onclick=snapFrame;
+$("soundBtn").textContent=soundOn?"🔊":"🔇";
+$("soundBtn").onclick=()=>{soundOn=!soundOn;localStorage.setItem("waink_sound",soundOn?"1":"0");
+  $("soundBtn").textContent=soundOn?"🔊":"🔇";TGA.select();if(soundOn)beep()};
+$("flip").onclick=()=>{facing=facing==="environment"?"user":"environment";startCamera()};
+$("garageBtn").onclick=openGarage;
+$("gclose").onclick=closeGarage;
+$("langBtn").onclick=openLang;
+$("introLangBtn").onclick=openLang;
+$("langClose").onclick=closeLang;
+document.querySelectorAll(".langOpt").forEach(el=>{
+  const pick=()=>{setLang(el.dataset.lang,true);setTimeout(closeLang,220)};
+  el.onclick=pick;
+  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+});
+$("linkBtn").onclick=()=>{$("linkPanel").hidden=false;TGA.select();if(TGA.active)TGA.back(()=>$("linkPanel").hidden=true)};
+$("linkClose").onclick=()=>{$("linkPanel").hidden=true;TGA.backHide()};
+$("copyLink").onclick=()=>{const u=$("linkUrl").textContent;
+  const done=()=>{toast(t("urlCopied"));TGA.notify("success")};
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>toast(t("copyManual")));else toast(t("copyManual"))};
+$("fatalRetry").onclick=()=>location.reload();
+$("file").onchange=e=>{if(e.target.files[0])scanPhoto(e.target.files[0]);e.target.value=""};
+["capture","capture2","capture3"].forEach(id=>{const el=$(id);
+  if(el)el.onchange=e=>{if(e.target.files[0])scanPhoto(e.target.files[0]);e.target.value=""}});
+$("garage").addEventListener("click",e=>{if(e.target===$("garage"))closeGarage()});
+$("card").addEventListener("click",e=>{if(e.target===$("card"))rescan()});
+$("langPanel").addEventListener("click",e=>{if(e.target===$("langPanel"))closeLang()});
+$("linkPanel").addEventListener("click",e=>{if(e.target===$("linkPanel")){$("linkPanel").hidden=true;TGA.backHide()}});
+if(TGA.canFullscreen()){$("fsBtn").hidden=false;$("fsBtn").onclick=()=>{TGA.toggleFullscreen();TGA.select()}}
+setLang(LANG,false);
+renderGarage();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" onerror="__wainkFail('tfjs (CDN)')"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" onerror="__wainkFail('coco-ssd (CDN)')"></script>
-<script src="cars.js" onerror="__wainkFail('cars.js')"></script>
-<script src="tg.js" onerror="__wainkFail('tg.js')"></script>
-<script src="app.js" onerror="__wainkFail('app.js')"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" onload="boot()" onerror="boot()"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" onload="boot()" onerror="boot()"></script>
 </body>
-</html>
+  </html>
