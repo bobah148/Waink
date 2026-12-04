@@ -9,43 +9,53 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-:root{--pink:#ff2e88;--cyan:#21e6ff;--violet:#7b2ff7;--bg:#0b0713;--ink:#f4f0ff;--dim:#9a8fb8;--ok:#3ddc84;--warn:#ffb347;--danger:#ff4d6d;
+:root{--pink:#ff2e88;--cyan:#21e6ff;--violet:#7b2ff7;--bg:#0b0713;--surface:#1a0f2e;--ink:#f4f0ff;--dim:#9a8fb8;--ok:#3ddc84;--warn:#ffb347;--danger:#ff4d6d;
 --vh:100vh;--st:0px;--sb:0px;--fs:clamp(11px,3vw,13px)}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden}
 body{background:radial-gradient(120% 80% at 50% 0%,#2a1046 0%,#0b0713 60%)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 a{color:var(--cyan)}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.sheet{scrollbar-width:thin;scrollbar-color:var(--pink) #14091f}
-.sheet::-webkit-scrollbar{width:8px}
-.sheet::-webkit-scrollbar-track{background:#14091f;border-radius:8px}
-.sheet::-webkit-scrollbar-thumb{background:linear-gradient(var(--pink),var(--violet));border-radius:8px;border:2px solid #14091f}
+.sheet,.logBox,.mirrorList{scrollbar-width:thin;scrollbar-color:var(--pink) #14091f}
+.sheet::-webkit-scrollbar,.logBox::-webkit-scrollbar,.mirrorList::-webkit-scrollbar{width:8px}
+.sheet::-webkit-scrollbar-track,.logBox::-webkit-scrollbar-track,.mirrorList::-webkit-scrollbar-track{background:#14091f;border-radius:8px}
+.sheet::-webkit-scrollbar-thumb,.logBox::-webkit-scrollbar-thumb,.mirrorList::-webkit-scrollbar-thumb{background:linear-gradient(var(--pink),var(--violet));border-radius:8px;border:2px solid #14091f}
+.sheet::-webkit-scrollbar-thumb:hover,.logBox::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--cyan),var(--violet))}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-width:0;max-width:100%;
 min-height:50px;padding:12px 14px;border-radius:14px;font-weight:800;font-size:var(--fs);letter-spacing:.055em;line-height:1.25;
 white-space:normal;overflow-wrap:break-word;hyphens:auto;text-wrap:balance;touch-action:manipulation;user-select:none;
-position:relative;transition:transform .12s,box-shadow .2s}
+position:relative;transition:transform .12s,box-shadow .2s,background .2s}
 .btn:active{transform:scale(.965)}
 .btn.primary{background:linear-gradient(96deg,var(--pink),#ff7a4d);color:#170009;box-shadow:0 8px 26px rgba(255,46,136,.34)}
 .btn.primary:disabled{opacity:.45;box-shadow:none}
 .btn.ghost{border:1px solid rgba(33,230,255,.5);color:var(--cyan);background:rgba(33,230,255,.06)}
 .btn.dim{border:1px solid rgba(255,255,255,.2);color:var(--dim);background:rgba(255,255,255,.03)}
-#intro{position:fixed;inset:0;height:var(--vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:22px;text-align:center;z-index:5;overflow:auto}
+#intro{position:fixed;inset:0;height:var(--vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 20px;text-align:center;z-index:5;overflow:auto}
 .aurora{position:absolute;inset:-40%;pointer-events:none;filter:blur(34px);background:radial-gradient(40% 40% at 30% 30%,rgba(255,46,136,.26),transparent 60%),radial-gradient(40% 40% at 70% 60%,rgba(33,230,255,.2),transparent 60%),radial-gradient(35% 35% at 55% 40%,rgba(123,47,247,.22),transparent 60%);animation:drift 15s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate(-3%,-2%) rotate(0)}to{transform:translate(3%,2%) rotate(6deg)}}
-.logo{font-size:clamp(44px,15vw,60px);font-weight:900;letter-spacing:.1em;position:relative;background:linear-gradient(180deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(255,46,136,.45)}
+.logo{font-size:clamp(42px,14vw,58px);font-weight:900;letter-spacing:.1em;position:relative;background:linear-gradient(180deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(255,46,136,.45)}
 .logo span{color:var(--cyan);-webkit-text-fill-color:var(--cyan)}
 .tag{color:var(--cyan);letter-spacing:.22em;font-size:clamp(10px,2.8vw,12px);position:relative}
-.hint,#bootStatus{color:var(--dim);font-size:12px;max-width:340px;line-height:1.5;position:relative}
+.hint,#bootStatus{color:var(--dim);font-size:12px;max-width:360px;line-height:1.5;position:relative}
+#bootStatus{color:var(--cyan);min-height:18px}
 #intro .btn{width:min(330px,100%)}
 .build{position:relative;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:var(--ok);border:1px solid rgba(61,220,132,.35);padding:4px 10px;border-radius:999px}
+.logBox{position:relative;width:min(330px,100%);max-height:104px;overflow:auto;text-align:left;background:rgba(10,5,20,.72);
+border:1px solid rgba(33,230,255,.22);border-radius:12px;padding:9px 11px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.6}
+.logBox div{color:var(--dim);overflow-wrap:anywhere}
+.logBox div.ok{color:var(--ok)}
+.logBox div.bad{color:var(--danger)}
+.logBox div.hit{color:var(--cyan)}
 #app{position:fixed;inset:0;height:var(--vh)}
 #cam{width:100%;height:100%;object-fit:cover;background:#000}
 #hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + env(safe-area-inset-top) + 12px) 10px 12px;background:linear-gradient(180deg,rgba(11,7,19,.9),transparent)}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + env(safe-area-inset-top) + 12px) 10px 12px;background:linear-gradient(180deg,rgba(11,7,19,.92),transparent)}
 .brand{font-weight:900;letter-spacing:.16em;font-size:clamp(12px,3.4vw,15px);white-space:nowrap;flex:none}
 .brand span{color:var(--cyan)}
 .badge{font-size:clamp(8px,2.3vw,10px);letter-spacing:.12em;padding:4px 7px;border-radius:999px;border:1px solid var(--pink);color:var(--pink);white-space:nowrap;flex:none}
+.badge.lite{border-color:var(--warn);color:var(--warn)}
+.badge.off{border-color:var(--danger);color:var(--danger)}
 .icon{margin-left:auto;padding:8px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.18);font-size:13px;line-height:1;white-space:nowrap;flex:none;background:rgba(11,7,19,.35)}
 .icon:active{background:rgba(33,230,255,.14)}
 .icon.wide{margin-left:0;font-size:clamp(10px,2.7vw,13px);font-weight:700}
@@ -71,9 +81,11 @@ position:relative;transition:transform .12s,box-shadow .2s}
 @keyframes pulse{0%,100%{box-shadow:inset 0 0 12px rgba(0,0,0,.4),0 0 0 0 rgba(255,46,136,.4)}50%{box-shadow:inset 0 0 12px rgba(0,0,0,.4),0 0 0 10px rgba(255,46,136,0)}}
 .miniCapture{width:46px;height:46px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(20,9,31,.6)}
 .shutterHint{font-size:10px;letter-spacing:.16em;color:var(--dim);width:46px;flex:none;text-align:center}
-#card,#garage,#linkPanel,#fatal,#langPanel{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;background:rgba(6,3,12,.62);backdrop-filter:blur(6px)}
+#card,#garage,#linkPanel,#langPanel,#recovery{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;background:rgba(6,3,12,.64);backdrop-filter:blur(6px)}
+#recovery{z-index:12}
 .sheet{position:relative;width:100%;min-width:0;max-height:calc(var(--vh) - 24px);overflow:auto;overscroll-behavior:contain;padding:18px 16px calc(var(--sb) + env(safe-area-inset-bottom) + 18px);border-radius:22px 22px 0 0;background:linear-gradient(180deg,#1a0f2e,#0d0718);border-top:2px solid var(--pink);box-shadow:0 -10px 60px rgba(255,46,136,.25);animation:up .28s ease}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#recovery .sheet{border-top-color:var(--danger)}
 .scanline{position:absolute;left:0;right:0;top:0;height:2px;background:var(--cyan);box-shadow:0 0 18px var(--cyan);animation:scan 1.6s ease-in-out 2;pointer-events:none}
 @keyframes scan{0%{top:0}100%{top:100%}}
 #thumb{display:block;width:100%;height:150px;object-fit:cover;border-radius:14px;border:1px solid rgba(33,230,255,.35)}
@@ -82,6 +94,7 @@ position:relative;transition:transform .12s,box-shadow .2s}
 #cMake{font-size:clamp(11px,3.2vw,13px);letter-spacing:.24em;color:var(--cyan);min-width:0;overflow-wrap:anywhere}
 .srcChip{font-size:9px;letter-spacing:.12em;padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none;border:1px solid rgba(255,255,255,.25);color:var(--dim)}
 .srcChip.neural{border-color:var(--ok);color:var(--ok);box-shadow:0 0 12px rgba(61,220,132,.3)}
+.srcChip.lite{border-color:var(--warn);color:var(--warn)}
 #cModel{font-size:clamp(21px,6.6vw,29px);font-weight:900;line-height:1.12;margin:4px 0 6px;overflow-wrap:anywhere}
 #cSub{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
 .conf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,46,136,.12);font-size:clamp(10px,2.8vw,12px);letter-spacing:.14em}
@@ -98,6 +111,7 @@ body.in-tg #again{display:none}
 .disclaimer{margin-top:12px;color:var(--dim);font-size:10px;text-align:center;line-height:1.4}
 .gHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .gtitle{letter-spacing:.24em;color:var(--cyan);font-size:clamp(15px,4.6vw,19px)}
+.gtitle.bad{color:var(--danger)}
 .sync{font-size:10px;color:var(--ok);border:1px solid rgba(61,220,132,.4);padding:4px 8px;border-radius:999px;white-space:nowrap}
 .gitem{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);min-width:0}
 .gitem img{width:64px;height:44px;flex:none;object-fit:cover;border-radius:8px}
@@ -106,7 +120,7 @@ body.in-tg #again{display:none}
 .gitem b{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .gitem span{font-size:11px;color:var(--dim)}
 .empty{color:var(--dim);font-size:13px;padding:16px 0}
-#gclose,#linkClose,#fatalRetry,#langClose{width:100%;margin-top:14px}
+#gclose,#linkClose,#langClose{width:100%;margin-top:14px}
 .urlBox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;background:rgba(10,5,20,.7);border:1px solid rgba(33,230,255,.28);border-radius:12px;padding:12px;overflow-wrap:anywhere;margin:10px 0}
 .note{font-size:12px;color:var(--dim);line-height:1.55;margin-top:10px}
 .warnBox{font-size:12px;color:var(--warn);border:1px solid rgba(255,179,71,.4);background:rgba(255,179,71,.08);border-radius:12px;padding:10px;margin-top:10px;line-height:1.5}
@@ -124,13 +138,18 @@ body.in-tg #again{display:none}
 .langOpt .lt span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
 .langOpt .check{width:22px;height:22px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent}
 .langOpt.active .check{border-color:var(--ok);background:rgba(61,220,132,.16);color:var(--ok)}
+.mirrorList{max-height:170px;overflow:auto;margin:12px 0;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(10,5,20,.6)}
+.mRow{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.06);min-width:0}
+.mRow:last-child{border-bottom:0}
+.mRow .mn{flex:1;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere}
+.mChip{font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:999px;flex:none;border:1px solid rgba(255,255,255,.2);color:var(--dim)}
+.mChip.ok{color:var(--ok);border-color:rgba(61,220,132,.55);background:rgba(61,220,132,.1)}
+.mChip.bad{color:var(--danger);border-color:rgba(255,77,109,.55);background:rgba(255,77,109,.1)}
+.recActs{display:grid;gap:10px;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translateX(-50%);z-index:30;padding:12px 18px;border-radius:12px;background:rgba(20,10,35,.96);border:1px solid var(--cyan);font-size:13px;max-width:86vw;text-align:center;overflow-wrap:anywhere}
-#fatal .sheet{border-top-color:var(--danger)}
-#fatal h2{color:var(--danger);font-size:13px;letter-spacing:.2em;margin-bottom:10px}
-#fatal p{font-size:13px;line-height:1.55;color:var(--ink)}
 @media(max-width:400px){.topbar{gap:5px;padding-left:8px;padding-right:8px}.icon{padding:7px 7px;font-size:12px}.sheet{padding-left:13px;padding-right:13px}.btn{padding:11px 10px;letter-spacing:.03em}.brand{font-size:12px}}
 @media(max-width:330px){.cardActions{grid-template-columns:1fr}.brand{display:none}.badge{font-size:8px;padding:3px 5px}}
-@media(min-width:700px){.sheet{max-width:560px;margin:0 auto;border-radius:22px}#card,#garage,#linkPanel,#fatal,#langPanel{align-items:center}.cardActions{grid-template-columns:1fr 1fr 1fr}#again{grid-column:auto}body.in-tg .cardActions{grid-template-columns:1fr 1fr}}
+@media(min-width:700px){.sheet{max-width:560px;margin:0 auto;border-radius:22px}#card,#garage,#linkPanel,#langPanel,#recovery{align-items:center}.cardActions{grid-template-columns:1fr 1fr 1fr}#again{grid-column:auto}body.in-tg .cardActions{grid-template-columns:1fr 1fr}.recActs{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -145,8 +164,9 @@ body.in-tg #again{display:none}
   <label class="btn dim"><span data-i18n="uploadPhoto">ЗАГРУЗИТЬ ФОТО</span><input id="file" type="file" accept="image/*" hidden></label>
   <button id="introLangBtn" class="btn dim" data-i18n="languageBtn">🌐 ЯЗЫК · RU</button>
   <button id="linkBtn" class="btn dim" data-i18n="botLinkBtn">ССЫЛКА ДЛЯ БОТА</button>
-  <p id="bootStatus" data-i18n="loading">Загрузка нейросетей…</p>
-  <p class="build" id="buildStamp">сборка …</p>
+  <p id="bootStatus">…</p>
+  <div class="logBox" id="loadLog" hidden></div>
+  <p class="build" id="buildStamp">build …</p>
   <p class="hint" data-i18n="introHint">Если эта надпись видна — новая версия уже на сервере.</p>
 </div>
 
@@ -157,10 +177,10 @@ body.in-tg #again{display:none}
   <header class="topbar">
     <span class="brand">WA<span>i</span>NK</span>
     <span id="mode" class="badge">…</span>
-    <button id="soundBtn" class="icon" title="Sound">🔊</button>
-    <button id="langBtn" class="icon" title="Language">RU</button>
-    <button id="fsBtn" class="icon" hidden title="Fullscreen">⛶</button>
-    <button id="flip" class="icon" title="Flip camera">⟲</button>
+    <button id="soundBtn" class="icon">🔊</button>
+    <button id="langBtn" class="icon">RU</button>
+    <button id="fsBtn" class="icon" hidden>⛶</button>
+    <button id="flip" class="icon">⟲</button>
     <button id="garageBtn" class="icon wide"><span data-i18n="garage">ГАРАЖ</span> <b id="gcount">0</b></button>
   </header>
   <div id="noCam" hidden>
@@ -170,13 +190,13 @@ body.in-tg #again{display:none}
     <label class="btn primary"><span data-i18n="takeShot">СНЯТЬ КАДР</span><input id="capture2" type="file" accept="image/*" capture="environment" hidden></label>
   </div>
   <div class="status">
-    <div id="statusText">НАВЕДИ КАМЕРУ НА АВТОМОБИЛЬ</div>
+    <div id="statusText">…</div>
     <div class="bar"><i id="confBar"></i></div>
     <div id="cands"></div>
   </div>
   <div class="shutterRow">
-    <label class="miniCapture" title="Camera">🖼<input id="capture3" type="file" accept="image/*" capture="environment" hidden></label>
-    <button id="shutter" class="shutter" title="Scan frame"><i></i></button>
+    <label class="miniCapture">🖼<input id="capture3" type="file" accept="image/*" capture="environment" hidden></label>
+    <button id="shutter" class="shutter"><i></i></button>
     <span class="shutterHint" data-i18n="frame">КАДР</span>
   </div>
 </main>
@@ -186,7 +206,7 @@ body.in-tg #again{display:none}
     <div class="scanline"></div>
     <img id="thumb" alt="">
     <div class="head">
-      <div class="headTop"><h2 id="cMake"></h2><span id="srcChip" class="srcChip">ЛОКАЛЬНАЯ МОДЕЛЬ</span></div>
+      <div class="headTop"><h2 id="cMake"></h2><span id="srcChip" class="srcChip">…</span></div>
       <h1 id="cModel"></h1><p id="cSub"></p>
       <div class="conf"><span data-i18n="match">СОВПАДЕНИЕ</span><b id="cConf"></b></div>
     </div>
@@ -203,7 +223,7 @@ body.in-tg #again{display:none}
 
 <section id="garage" hidden>
   <div class="sheet">
-    <div class="gHead"><h2 class="gtitle" data-i18n="garage">ГАРАЖ</h2><span id="syncBadge" class="sync">локально</span></div>
+    <div class="gHead"><h2 class="gtitle" data-i18n="garage">ГАРАЖ</h2><span id="syncBadge" class="sync">…</span></div>
     <div id="glist"></div>
     <button id="gclose" class="btn primary" data-i18n="close">ЗАКРЫТЬ</button>
   </div>
@@ -214,15 +234,11 @@ body.in-tg #again{display:none}
     <h2 class="gtitle" data-i18n="botLinkTitle">АДРЕС ДЛЯ BOTFATHER</h2>
     <div class="urlBox" id="linkUrl">—</div>
     <button id="copyLink" class="btn primary" style="width:100%" data-i18n="copyUrl">СКОПИРОВАТЬ АДРЕС</button>
-    <div class="warnBox" id="httpsWarn" hidden data-i18n="httpsWarn">Адрес открыт не по HTTPS. Telegram запускает мини-аппы только по HTTPS — используй ссылку GitHub Pages.</div>
+    <div class="warnBox" id="httpsWarn" hidden data-i18n="httpsWarn"></div>
     <ol class="steps">
-      <li data-i18n="step1">Скопируй адрес кнопкой выше — он рабочий, раз эта страница открылась.</li>
-      <li data-i18n="step2">В Telegram открой @BotFather → /mybots → твой бот → Bot Settings → Menu Button → Configure menu button.</li>
-      <li data-i18n="step3">Вставь адрес целиком, вместе с завершающим слэшем. Регистр букв важен.</li>
-      <li data-i18n="step4">Если запускаешь через t.me/бот/app — правь Web App URL в /newapp, а не только кнопку меню.</li>
-      <li data-i18n="step5">Полностью закрой мини-апп и открой заново: Telegram кэширует старый адрес.</li>
+      <li data-i18n="step1"></li><li data-i18n="step2"></li><li data-i18n="step3"></li><li data-i18n="step4"></li><li data-i18n="step5"></li>
     </ol>
-    <p class="note" data-i18n="pagesNote">Проверь также: репозиторий публичный, Settings → Pages → Source: Deploy from a branch, ветка main, папка /root. Файл должен лежать в корне, а не внутри вложенной папки.</p>
+    <p class="note" data-i18n="pagesNote"></p>
     <button id="linkClose" class="btn ghost" data-i18n="close">ЗАКРЫТЬ</button>
   </div>
 </section>
@@ -232,26 +248,27 @@ body.in-tg #again{display:none}
     <h2 class="gtitle" data-i18n="langTitle">ЯЗЫК ИНТЕРФЕЙСА</h2>
     <div class="langGrid">
       <div class="langOpt" data-lang="ru" role="button" tabindex="0">
-        <span class="flag">🇷🇺</span>
-        <span class="lt"><b>Русский</b><span data-i18n="langRuSub">Интерфейс и подсказки</span></span>
-        <span class="check">✓</span>
+        <span class="flag">🇷🇺</span><span class="lt"><b>Русский</b><span data-i18n="langRuSub"></span></span><span class="check">✓</span>
       </div>
       <div class="langOpt" data-lang="en" role="button" tabindex="0">
-        <span class="flag">🇬🇧</span>
-        <span class="lt"><b>English</b><span data-i18n="langEnSub">Interface and hints</span></span>
-        <span class="check">✓</span>
+        <span class="flag">🇬🇧</span><span class="lt"><b>English</b><span data-i18n="langEnSub"></span></span><span class="check">✓</span>
       </div>
     </div>
-    <p class="note" data-i18n="langNote">Марки и модели автомобилей остаются в оригинальном написании — так их проще найти в базе.</p>
+    <p class="note" data-i18n="langNote"></p>
     <button id="langClose" class="btn ghost" data-i18n="close">ЗАКРЫТЬ</button>
   </div>
 </section>
 
-<section id="fatal" hidden>
+<section id="recovery" hidden>
   <div class="sheet">
-    <h2 data-i18n="fatalTitle">НЕ ЗАГРУЗИЛИСЬ НЕЙРОСЕТИ</h2>
-    <p id="fatalMsg" data-i18n="fatalText">Библиотеки TensorFlow.js не ответили. Проверь интернет и открой страницу заново.</p>
-    <button id="fatalRetry" class="btn primary" data-i18n="reload">ПЕРЕЗАГРУЗИТЬ</button>
+    <h2 class="gtitle bad" data-i18n="recTitle">НЕЙРОСЕТИ НЕ ЗАГРУЗИЛИСЬ</h2>
+    <p class="note" data-i18n="recText"></p>
+    <div class="mirrorList" id="mirrorList"></div>
+    <div class="recActs">
+      <button id="retryBtn" class="btn primary" data-i18n="retry">ПОВТОРИТЬ ЗАГРУЗКУ</button>
+      <button id="demoBtn" class="btn ghost" data-i18n="continueDemo">ПРОДОЛЖИТЬ БЕЗ НЕЙРОСЕТИ</button>
+    </div>
+    <p class="note" data-i18n="recNote"></p>
   </div>
 </section>
 
@@ -259,144 +276,116 @@ body.in-tg #again{display:none}
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-const BUILD="2026-12-04 · i18n";
+const BUILD="2026-12-04 · resilient-loader";
+function $(id){return document.getElementById(id)}
 
-/* ==================== i18n ==================== */
+/* ================= i18n ================= */
 const I18N={
-  ru:{
-    docTitle:"WAiNK — сканер автомобилей",
-    tag:"VEHICLE SCANNER · LEONIDA EDITION",
-    startCamera:"ЗАПУСТИТЬ КАМЕРУ",takeShot:"СНЯТЬ КАДР",uploadPhoto:"ЗАГРУЗИТЬ ФОТО",
-    languageBtn:"🌐 ЯЗЫК · RU",botLinkBtn:"ССЫЛКА ДЛЯ БОТА",
-    loading:"Загрузка нейросетей…",buildPrefix:"сборка",
-    introHint:"Если эта надпись видна — новая версия уже на сервере.",
-    garage:"ГАРАЖ",frame:"КАДР",match:"СОВПАДЕНИЕ",
-    toGarage:"В ГАРАЖ",share:"ПОДЕЛИТЬСЯ",scanAgain:"СКАНИРОВАТЬ ЕЩЁ",close:"ЗАКРЫТЬ",
-    disclaimer:"Характеристики — справочные, зависят от рынка и комплектации.",
-    noCamTitle:"Камера недоступна в этом клиенте",
-    noCamText:"Telegram не дал live-поток. Сними кадр нативной камерой — распознавание работает так же.",
-    aim:"НАВЕДИ КАМЕРУ НА АВТОМОБИЛЬ",scanning:"СКАНИРОВАНИЕ…",analyzing:"АНАЛИЗ СИЛУЭТА…",
-    carInFrameDemo:"АВТО В КАДРЕ · DEMO-СКАН",
-    detectorReady:"Детектор готов. Ищу классификатор…",
-    modelLoaded:"Модель загружена: {n} классов.",
-    demoNoModel:"DEMO-режим: папка model/ не найдена.",
-    loadError:"Ошибка загрузки: {e}",
-    localModel:"ЛОКАЛЬНАЯ МОДЕЛЬ",recognized:"РАСПОЗНАНО",
-    demoAlt:"Демо-режим: добавь обученную модель в папку model/.",
-    fuzzyAlt:"ТТХ подобраны по близкой модели из базы.",
-    noSpecsAlt:"Этой модели нет в базе ТТХ.",
-    modelYear:"модельный год",
-    specYears:"Годы выпуска",specEngine:"Двигатель",specPower:"Мощность",
-    specAccel:"0–100 км/ч",specTop:"Макс. скорость",specDrive:"Привод",specGear:"КПП",specBody:"Кузов",
-    hp:"л.с.",sec:"с",kmh:"км/ч",nd:"н/д",
-    garageEmpty:"Гараж пуст. Сканируй тачки.",
-    alreadyInGarage:"Уже в гараже",addedToGarage:"Добавлено в гараж",
-    syncLocal:"локально",syncTg:"синхронизировано с Telegram",
-    shareText:"🚗 WAiNK распознал: {car}",shareSpecs:"⚡ {hp} л.с. · 0–100 за {s} с",shareCta:"Сканируй свои тачки 👇",
-    copied:"Скопировано",copyManual:"Скопируй вручную",shareUnavailable:"Поделиться недоступно",
-    cameraNotReady:"Камера ещё не готова",noCarFound:"Авто на фото не найдено",
-    noCameraAccess:"Нет доступа к камере: {e}",
-    botLinkTitle:"АДРЕС ДЛЯ BOTFATHER",copyUrl:"СКОПИРОВАТЬ АДРЕС",urlCopied:"Адрес скопирован",
-    httpsWarn:"Адрес открыт не по HTTPS. Telegram запускает мини-аппы только по HTTPS — используй ссылку GitHub Pages.",
-    step1:"Скопируй адрес кнопкой выше — он рабочий, раз эта страница открылась.",
-    step2:"В Telegram открой @BotFather → /mybots → твой бот → Bot Settings → Menu Button → Configure menu button.",
-    step3:"Вставь адрес целиком, вместе с завершающим слэшем. Регистр букв важен.",
-    step4:"Если запускаешь через t.me/бот/app — правь Web App URL в /newapp, а не только кнопку меню.",
-    step5:"Полностью закрой мини-апп и открой заново: Telegram кэширует старый адрес.",
-    pagesNote:"Проверь также: репозиторий публичный, Settings → Pages → Source: Deploy from a branch, ветка main, папка /root. Файл должен лежать в корне, а не внутри вложенной папки.",
-    langTitle:"ЯЗЫК ИНТЕРФЕЙСА",langRuSub:"Интерфейс и подсказки",langEnSub:"Interface and hints",
-    langNote:"Марки и модели автомобилей остаются в оригинальном написании — так их проще найти в базе.",
-    fatalTitle:"НЕ ЗАГРУЗИЛИСЬ НЕЙРОСЕТИ",
-    fatalText:"Библиотеки TensorFlow.js не ответили. Проверь интернет и открой страницу заново.",
-    reload:"ПЕРЕЗАГРУЗИТЬ",
-    ttlSound:"Звук",ttlLang:"Язык",ttlFs:"На весь экран",ttlFlip:"Сменить камеру",ttlShot:"Сканировать кадр",ttlNative:"Нативная камера",
-    bodies:{"Sedan":"Седан","SUV":"Внедорожник","Coupe":"Купе","Convertible":"Кабриолет","Hatchback":"Хэтчбек","Wagon":"Универсал","Van":"Фургон","Minivan":"Минивэн","Crew Cab":"Пикап, 4 двери","Regular Cab":"Пикап, 2 двери","Extended Cab":"Пикап, полуторка","Quad Cab":"Пикап, 4 двери","Club Cab":"Пикап, полуторка","SuperCab":"Пикап, полуторка"}
-  },
-  en:{
-    docTitle:"WAiNK — vehicle scanner",
-    tag:"VEHICLE SCANNER · LEONIDA EDITION",
-    startCamera:"START CAMERA",takeShot:"TAKE PHOTO",uploadPhoto:"UPLOAD PHOTO",
-    languageBtn:"🌐 LANGUAGE · EN",botLinkBtn:"BOT LINK",
-    loading:"Loading neural networks…",buildPrefix:"build",
-    introHint:"If you can read this, the new version is live.",
-    garage:"GARAGE",frame:"FRAME",match:"CONFIDENCE",
-    toGarage:"SAVE TO GARAGE",share:"SHARE",scanAgain:"SCAN AGAIN",close:"CLOSE",
-    disclaimer:"Specs are indicative and vary by market and trim level.",
-    noCamTitle:"Camera unavailable in this client",
-    noCamText:"Telegram did not grant a live stream. Take a photo with the native camera — recognition works the same way.",
-    aim:"POINT THE CAMERA AT A CAR",scanning:"SCANNING…",analyzing:"ANALYZING SILHOUETTE…",
-    carInFrameDemo:"CAR IN FRAME · DEMO SCAN",
-    detectorReady:"Detector ready. Looking for classifier…",
-    modelLoaded:"Model loaded: {n} classes.",
-    demoNoModel:"DEMO mode: model/ folder not found.",
-    loadError:"Loading error: {e}",
-    localModel:"LOCAL MODEL",recognized:"RECOGNIZED",
-    demoAlt:"Demo mode: add a trained model to the model/ folder.",
-    fuzzyAlt:"Specs matched to a similar model in the database.",
-    noSpecsAlt:"This model is not in the specs database.",
-    modelYear:"model year",
-    specYears:"Production years",specEngine:"Engine",specPower:"Power",
-    specAccel:"0–100 km/h",specTop:"Top speed",specDrive:"Drivetrain",specGear:"Transmission",specBody:"Body style",
-    hp:"hp",sec:"s",kmh:"km/h",nd:"n/a",
-    garageEmpty:"Garage is empty. Go scan some rides.",
-    alreadyInGarage:"Already in garage",addedToGarage:"Added to garage",
-    syncLocal:"local",syncTg:"synced with Telegram",
-    shareText:"🚗 WAiNK identified: {car}",shareSpecs:"⚡ {hp} hp · 0–100 in {s} s",shareCta:"Scan your own rides 👇",
-    copied:"Copied",copyManual:"Copy manually",shareUnavailable:"Sharing unavailable",
-    cameraNotReady:"Camera is not ready yet",noCarFound:"No car found in the photo",
-    noCameraAccess:"Camera access denied: {e}",
-    botLinkTitle:"URL FOR BOTFATHER",copyUrl:"COPY URL",urlCopied:"URL copied",
-    httpsWarn:"This page is not on HTTPS. Telegram only launches mini apps over HTTPS — use the GitHub Pages link.",
-    step1:"Copy the URL with the button above — it works, since this page opened.",
-    step2:"In Telegram open @BotFather → /mybots → your bot → Bot Settings → Menu Button → Configure menu button.",
-    step3:"Paste the full URL including the trailing slash. Letter case matters.",
-    step4:"If you launch via t.me/bot/app — edit the Web App URL in /newapp, not just the menu button.",
-    step5:"Fully close the mini app and reopen it: Telegram caches the old URL.",
-    pagesNote:"Also check: the repo is public, Settings → Pages → Source: Deploy from a branch, branch main, folder /root. The file must sit in the root, not in a nested folder.",
-    langTitle:"INTERFACE LANGUAGE",langRuSub:"Интерфейс и подсказки",langEnSub:"Interface and hints",
-    langNote:"Car makes and models stay in their original spelling so they are easier to match against the database.",
-    fatalTitle:"NEURAL NETWORKS FAILED TO LOAD",
-    fatalText:"TensorFlow.js libraries did not respond. Check your connection and reopen the page.",
-    reload:"RELOAD",
-    ttlSound:"Sound",ttlLang:"Language",ttlFs:"Fullscreen",ttlFlip:"Flip camera",ttlShot:"Scan frame",ttlNative:"Native camera",
-    bodies:{"Sedan":"Sedan","SUV":"SUV","Coupe":"Coupe","Convertible":"Convertible","Hatchback":"Hatchback","Wagon":"Wagon","Van":"Van","Minivan":"Minivan","Crew Cab":"Crew cab pickup","Regular Cab":"Regular cab pickup","Extended Cab":"Extended cab pickup","Quad Cab":"Quad cab pickup","Club Cab":"Club cab pickup","SuperCab":"SuperCab pickup"}
-  }
-};
-let LANG=(()=>{
-  try{const s=localStorage.getItem("waink_lang");if(s&&I18N[s])return s}catch(e){}
-  const n=(navigator.language||"ru").toLowerCase();
-  return n.startsWith("ru")?"ru":"en";
-})();
-function t(key,vars){
-  let s=(I18N[LANG]&&I18N[LANG][key])!=null?I18N[LANG][key]:(I18N.ru[key]!=null?I18N.ru[key]:key);
-  if(typeof s!=="string")return s;
-  if(vars)for(const k in vars)s=s.split("{"+k+"}").join(vars[k]);
-  return s;
-}
-function bodyRu(b){return b?(I18N[LANG].bodies[b]||b):null}
-function setLang(l,announce){
-  if(!I18N[l])return;
-  LANG=l;
-  try{localStorage.setItem("waink_lang",l)}catch(e){}
-  document.documentElement.lang=l;
-  document.title=t("docTitle");
-  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});
-  $("buildStamp").textContent=t("buildPrefix")+" "+BUILD;
-  $("introLangBtn").textContent=t("languageBtn");
-  $("langBtn").textContent=l.toUpperCase();
-  $("soundBtn").title=t("ttlSound");$("langBtn").title=t("ttlLang");
-  $("fsBtn").title=t("ttlFs");$("flip").title=t("ttlFlip");
-  $("shutter").title=t("ttlShot");
-  document.querySelectorAll(".miniCapture").forEach(el=>el.title=t("ttlNative"));
-  document.querySelectorAll(".langOpt").forEach(el=>el.classList.toggle("active",el.dataset.lang===l));
-  if(!running)setStatus(t("aim"),0);
-  if(current)renderCard();
-  renderGarage();
-  if(TGA.active&&current&&!$("card").hidden)TGA.main(t("scanAgain"),rescan);
-  if(announce){toast(l==="ru"?"Язык: Русский":"Language: English");TGA.notify("success")}
-}
+ru:{
+ docTitle:"WAiNK — сканер автомобилей",tag:"VEHICLE SCANNER · LEONIDA EDITION",
+ startCamera:"ЗАПУСТИТЬ КАМЕРУ",takeShot:"СНЯТЬ КАДР",uploadPhoto:"ЗАГРУЗИТЬ ФОТО",
+ languageBtn:"🌐 ЯЗЫК · RU",botLinkBtn:"ССЫЛКА ДЛЯ БОТА",buildPrefix:"сборка",
+ introHint:"Если эта надпись видна — новая версия уже на сервере.",
+ garage:"ГАРАЖ",frame:"КАДР",match:"СОВПАДЕНИЕ",toGarage:"В ГАРАЖ",share:"ПОДЕЛИТЬСЯ",
+ scanAgain:"СКАНИРОВАТЬ ЕЩЁ",close:"ЗАКРЫТЬ",
+ disclaimer:"Характеристики — справочные, зависят от рынка и комплектации.",
+ noCamTitle:"Камера недоступна в этом клиенте",
+ noCamText:"Telegram не дал live-поток. Сними кадр нативной камерой — распознавание работает так же.",
+ aim:"НАВЕДИ КАМЕРУ НА АВТОМОБИЛЬ",aimLite:"ДЕРЖИ АВТО КРУПНО В ЦЕНТРЕ",
+ scanning:"СКАНИРОВАНИЕ…",analyzing:"АНАЛИЗ СИЛУЭТА…",carInFrameDemo:"АВТО В КАДРЕ · DEMO-СКАН",
+ loadingLibs:"Загрузка библиотек…",detectorReady:"Детектор готов. Ищу классификатор…",
+ modelLoaded:"Модель загружена: {n} классов. Готов к сканированию.",
+ liteReady:"Режим LITE: распознавание по всему кадру, без детектора.",
+ demoNoModel:"DEMO-режим: обученная модель не найдена.",
+ offlineNote:"Нейросети недоступны. Можно открыть камеру и DEMO-карточки.",
+ loadError:"Ошибка загрузки: {e}",
+ localModel:"ЛОКАЛЬНАЯ МОДЕЛЬ",liteModel:"LITE · ВЕСЬ КАДР",recognized:"РАСПОЗНАНО",
+ demoAlt:"Демо-режим: добавь обученную модель в папку model/.",
+ liteAlt:"Детектор недоступен — кадр целиком. Держи машину крупно в центре.",
+ fuzzyAlt:"ТТХ подобраны по близкой модели из базы.",noSpecsAlt:"Этой модели нет в базе ТТХ.",
+ modelYear:"модельный год",specYears:"Годы выпуска",specEngine:"Двигатель",specPower:"Мощность",
+ specAccel:"0–100 км/ч",specTop:"Макс. скорость",specDrive:"Привод",specGear:"КПП",specBody:"Кузов",
+ hp:"л.с.",sec:"с",kmh:"км/ч",nd:"н/д",
+ garageEmpty:"Гараж пуст. Сканируй тачки.",alreadyInGarage:"Уже в гараже",addedToGarage:"Добавлено в гараж",
+ syncLocal:"локально",syncTg:"синхронизировано с Telegram",
+ shareText:"🚗 WAiNK распознал: {car}",shareCta:"Сканируй свои тачки 👇",
+ copied:"Скопировано",copyManual:"Скопируй вручную",shareUnavailable:"Поделиться недоступно",
+ cameraNotReady:"Камера ещё не готова",noCarFound:"Авто на фото не найдено",
+ noCameraAccess:"Нет доступа к камере: {e}",
+ botLinkTitle:"АДРЕС ДЛЯ BOTFATHER",copyUrl:"СКОПИРОВАТЬ АДРЕС",urlCopied:"Адрес скопирован",
+ httpsWarn:"Адрес открыт не по HTTPS. Telegram запускает мини-аппы только по HTTPS — используй ссылку GitHub Pages.",
+ step1:"Скопируй адрес кнопкой выше — он рабочий, раз эта страница открылась.",
+ step2:"В Telegram открой @BotFather → /mybots → твой бот → Bot Settings → Menu Button → Configure menu button.",
+ step3:"Вставь адрес целиком, вместе с завершающим слэшем. Регистр букв важен.",
+ step4:"Если запускаешь через t.me/бот/app — правь Web App URL в /newapp, а не только кнопку меню.",
+ step5:"Полностью закрой мини-апп и открой заново: Telegram кэширует старый адрес.",
+ pagesNote:"Проверь также: репозиторий публичный, Settings → Pages → Source: Deploy from a branch, ветка main, папка /root.",
+ langTitle:"ЯЗЫК ИНТЕРФЕЙСА",langRuSub:"Интерфейс и подсказки",langEnSub:"Interface and hints",
+ langNote:"Марки и модели остаются в оригинальном написании — так их проще найти в базе.",
+ recTitle:"НЕЙРОСЕТИ НЕ ЗАГРУЗИЛИСЬ",
+ recText:"Библиотеки распознавания не ответили ни с одного зеркала. Обычно это блокировка CDN, корпоративная сеть или отсутствие интернета. Попробуй ещё раз — порядок зеркал меняется.",
+ recNote:"Без нейросетей приложение всё равно откроется: камера, гараж, язык и DEMO-карточки работают.",
+ retry:"ПОВТОРИТЬ ЗАГРУЗКУ",continueDemo:"ПРОДОЛЖИТЬ БЕЗ НЕЙРОСЕТИ",
+ tried:"Проверенные источники",empty:"нет данных",
+ ttlSound:"Звук",ttlLang:"Язык",ttlFs:"На весь экран",ttlFlip:"Сменить камеру",ttlShot:"Сканировать кадр",ttlNative:"Нативная камера",
+ bodies:{"Sedan":"Седан","SUV":"Внедорожник","Coupe":"Купе","Convertible":"Кабриолет","Hatchback":"Хэтчбек","Wagon":"Универсал","Van":"Фургон","Minivan":"Минивэн","Crew Cab":"Пикап, 4 двери","Regular Cab":"Пикап, 2 двери","Extended Cab":"Пикап, полуторка","Quad Cab":"Пикап, 4 двери","Club Cab":"Пикап, полуторка","SuperCab":"Пикап, полуторка"}
+},
+en:{
+ docTitle:"WAiNK — vehicle scanner",tag:"VEHICLE SCANNER · LEONIDA EDITION",
+ startCamera:"START CAMERA",takeShot:"TAKE PHOTO",uploadPhoto:"UPLOAD PHOTO",
+ languageBtn:"🌐 LANGUAGE · EN",botLinkBtn:"BOT LINK",buildPrefix:"build",
+ introHint:"If you can read this, the new version is live.",
+ garage:"GARAGE",frame:"FRAME",match:"CONFIDENCE",toGarage:"SAVE TO GARAGE",share:"SHARE",
+ scanAgain:"SCAN AGAIN",close:"CLOSE",
+ disclaimer:"Specs are indicative and vary by market and trim level.",
+ noCamTitle:"Camera unavailable in this client",
+ noCamText:"Telegram did not grant a live stream. Take a photo with the native camera — recognition works the same way.",
+ aim:"POINT THE CAMERA AT A CAR",aimLite:"KEEP THE CAR LARGE AND CENTERED",
+ scanning:"SCANNING…",analyzing:"ANALYZING SILHOUETTE…",carInFrameDemo:"CAR IN FRAME · DEMO SCAN",
+ loadingLibs:"Loading libraries…",detectorReady:"Detector ready. Looking for classifier…",
+ modelLoaded:"Model loaded: {n} classes. Ready to scan.",
+ liteReady:"LITE mode: whole-frame recognition, detector unavailable.",
+ demoNoModel:"DEMO mode: trained model not found.",
+ offlineNote:"Neural libraries unavailable. Camera and DEMO cards still work.",
+ loadError:"Loading error: {e}",
+ localModel:"LOCAL MODEL",liteModel:"LITE · FULL FRAME",recognized:"RECOGNIZED",
+ demoAlt:"Demo mode: add a trained model to the model/ folder.",
+ liteAlt:"Detector unavailable — the whole frame is used. Keep the car large and centered.",
+ fuzzyAlt:"Specs matched to a similar model in the database.",noSpecsAlt:"This model is not in the specs database.",
+ modelYear:"model year",specYears:"Production years",specEngine:"Engine",specPower:"Power",
+ specAccel:"0–100 km/h",specTop:"Top speed",specDrive:"Drivetrain",specGear:"Transmission",specBody:"Body style",
+ hp:"hp",sec:"s",kmh:"km/h",nd:"n/a",
+ garageEmpty:"Garage is empty. Go scan some rides.",alreadyInGarage:"Already in garage",addedToGarage:"Added to garage",
+ syncLocal:"local",syncTg:"synced with Telegram",
+ shareText:"🚗 WAiNK identified: {car}",shareCta:"Scan your own rides 👇",
+ copied:"Copied",copyManual:"Copy manually",shareUnavailable:"Sharing unavailable",
+ cameraNotReady:"Camera is not ready yet",noCarFound:"No car found in the photo",
+ noCameraAccess:"Camera access denied: {e}",
+ botLinkTitle:"URL FOR BOTFATHER",copyUrl:"COPY URL",urlCopied:"URL copied",
+ httpsWarn:"This page is not on HTTPS. Telegram only launches mini apps over HTTPS — use the GitHub Pages link.",
+ step1:"Copy the URL with the button above — it works, since this page opened.",
+ step2:"In Telegram open @BotFather → /mybots → your bot → Bot Settings → Menu Button → Configure menu button.",
+ step3:"Paste the full URL including the trailing slash. Letter case matters.",
+ step4:"If you launch via t.me/bot/app — edit the Web App URL in /newapp, not just the menu button.",
+ step5:"Fully close the mini app and reopen it: Telegram caches the old URL.",
+ pagesNote:"Also check: the repo is public, Settings → Pages → Source: Deploy from a branch, branch main, folder /root.",
+ langTitle:"INTERFACE LANGUAGE",langRuSub:"Интерфейс и подсказки",langEnSub:"Interface and hints",
+ langNote:"Car makes and models stay in their original spelling so they match the database.",
+ recTitle:"NEURAL LIBRARIES FAILED TO LOAD",
+ recText:"Recognition libraries did not respond from any mirror. Usually a blocked CDN, a corporate network or no internet. Try again — the mirror order rotates.",
+ recNote:"The app still opens without them: camera, garage, language and DEMO cards keep working.",
+ retry:"RETRY LOADING",continueDemo:"CONTINUE WITHOUT NEURAL NETS",
+ tried:"Sources tried",empty:"no data",
+ ttlSound:"Sound",ttlLang:"Language",ttlFs:"Fullscreen",ttlFlip:"Flip camera",ttlShot:"Scan frame",ttlNative:"Native camera",
+ bodies:{"Sedan":"Sedan","SUV":"SUV","Coupe":"Coupe","Convertible":"Convertible","Hatchback":"Hatchback","Wagon":"Wagon","Van":"Van","Minivan":"Minivan","Crew Cab":"Crew cab pickup","Regular Cab":"Regular cab pickup","Extended Cab":"Extended cab pickup","Quad Cab":"Quad cab pickup","Club Cab":"Club cab pickup","SuperCab":"SuperCab pickup"}
+}};
+let LANG=(function(){try{var s=localStorage.getItem("waink_lang");if(s&&I18N[s])return s}catch(e){}
+  return (navigator.language||"ru").toLowerCase().indexOf("ru")===0?"ru":"en"})();
+function t(k,v){var s=I18N[LANG][k]!=null?I18N[LANG][k]:(I18N.ru[k]!=null?I18N.ru[k]:k);
+  if(typeof s!=="string")return s;if(v)for(var key in v)s=s.split("{"+key+"}").join(v[key]);return s}
+function bodyName(b){return b?(I18N[LANG].bodies[b]||b):null}
 
-/* ==================== данные ==================== */
+/* ================= данные ================= */
 const MAKES=["AM General","Aston Martin","Land Rover","Rolls-Royce","Mercedes-Benz","Acura","Audi","BMW","Bentley","Bugatti","Buick","Cadillac","Chevrolet","Chrysler","Daewoo","Dodge","Eagle","FIAT","Ferrari","Fisker","Ford","GMC","Geo","HUMMER","Honda","Hyundai","Infiniti","Isuzu","Jaguar","Jeep","Lamborghini","Lincoln","MINI","Maybach","Mazda","McLaren","Mitsubishi","Nissan","Plymouth","Porsche","Ram","Scion","Spyker","Suzuki","Tesla","Toyota","Volkswagen","Volvo","smart"];
 const BODIES=["Crew Cab","Regular Cab","Extended Cab","Quad Cab","Club Cab","SuperCab","Minivan","Convertible","Hatchback","Sedan","SUV","Coupe","Wagon","Van"];
 const DB=`AM General Hummer SUV 2000|1992–2006|6.5 V8 TD|195|13.5|133|4WD|4AT
@@ -595,122 +584,192 @@ Volvo C30 Hatchback 2012|2006–2013|1.6 – 2.5 T5|100–230|7.0|230|FWD|5MT/5A
 Volvo 240 Sedan 1993|1974–1993|2.0 / 2.3 I4|110–155|11.0|180|RWD|5MT/4AT
 Volvo XC90 SUV 2007|2002–2014|2.5T / 3.2 / 4.4 V8|208–311|7.5|210|AWD|5AT/6AT
 smart fortwo Convertible 2012|2007–2014|1.0 I3|71–98|10.9|145|RWD|5AT`;
-const CAR_ROWS=DB.trim().split("\n").map(l=>{const p=l.split("|");return [p[0],p[1],p[2],p[3],+p[4],+p[5],p[6],p[7]];});
+const CAR_ROWS=DB.trim().split("\n").map(function(l){var p=l.split("|");return [p[0],p[1],p[2],p[3],+p[4],+p[5],p[6],p[7]]});
 
-/* ==================== Telegram ==================== */
+/* ================= Telegram ================= */
 const TGA=(function(){
-  const tg=window.Telegram&&window.Telegram.WebApp, active=!!(tg&&tg.initData);
-  const ver=v=>active&&tg.isVersionAtLeast&&tg.isVersionAtLeast(v);
-  const api={active,tg};
-  api.impact=s=>{try{if(ver("6.1"))tg.HapticFeedback.impactOccurred(s||"light")}catch(e){}};
-  api.notify=t=>{try{if(ver("6.1"))tg.HapticFeedback.notificationOccurred(t)}catch(e){}};
-  api.select=()=>{try{if(ver("6.1"))tg.HapticFeedback.selectionChanged()}catch(e){}};
+  const tg=window.Telegram&&window.Telegram.WebApp,active=!!(tg&&tg.initData);
+  const ver=function(v){return active&&tg.isVersionAtLeast&&tg.isVersionAtLeast(v)};
+  const api={active:active,tg:tg};
+  api.impact=function(s){try{if(ver("6.1"))tg.HapticFeedback.impactOccurred(s||"light")}catch(e){}};
+  api.notify=function(x){try{if(ver("6.1"))tg.HapticFeedback.notificationOccurred(x)}catch(e){}};
+  api.select=function(){try{if(ver("6.1"))tg.HapticFeedback.selectionChanged()}catch(e){}};
   let bc=null,mc=null;
-  api.back=cb=>{if(!ver("6.1"))return;try{if(bc)tg.BackButton.offClick(bc);bc=cb;tg.BackButton.onClick(cb);tg.BackButton.show()}catch(e){}};
-  api.backHide=()=>{if(!ver("6.1"))return;try{if(bc)tg.BackButton.offClick(bc);bc=null;tg.BackButton.hide()}catch(e){}};
-  api.main=(txt,cb)=>{if(!ver("6.0"))return;try{if(mc)tg.MainButton.offClick(mc);mc=cb;tg.MainButton.onClick(cb);tg.MainButton.setParams({text:txt,color:"#ff2e88",text_color:"#170009",is_active:true,is_visible:true})}catch(e){}};
-  api.mainHide=()=>{if(!ver("6.0"))return;try{if(mc)tg.MainButton.offClick(mc);mc=null;tg.MainButton.hide()}catch(e){}};
-  api.cloudGet=k=>new Promise(r=>{if(!ver("6.9"))return r(null);try{tg.CloudStorage.getItem(k,(e,v)=>{if(e||!v)return r(null);try{r(JSON.parse(v))}catch(x){r(null)}})}catch(x){r(null)}});
-  api.cloudSet=(k,v)=>new Promise(r=>{if(!ver("6.9"))return r(false);try{tg.CloudStorage.setItem(k,JSON.stringify(v),e=>r(!e))}catch(x){r(false)}});
-  api.share=(text,url)=>{if(!active)return false;try{tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));return true}catch(e){return false}};
-  function vp(){if(!active)return;const r=document.documentElement.style;
+  api.back=function(cb){if(!ver("6.1"))return;try{if(bc)tg.BackButton.offClick(bc);bc=cb;tg.BackButton.onClick(cb);tg.BackButton.show()}catch(e){}};
+  api.backHide=function(){if(!ver("6.1"))return;try{if(bc)tg.BackButton.offClick(bc);bc=null;tg.BackButton.hide()}catch(e){}};
+  api.main=function(txt,cb){if(!ver("6.0"))return;try{if(mc)tg.MainButton.offClick(mc);mc=cb;tg.MainButton.onClick(cb);
+    tg.MainButton.setParams({text:txt,color:"#ff2e88",text_color:"#170009",is_active:true,is_visible:true})}catch(e){}};
+  api.mainHide=function(){if(!ver("6.0"))return;try{if(mc)tg.MainButton.offClick(mc);mc=null;tg.MainButton.hide()}catch(e){}};
+  api.cloudGet=function(k){return new Promise(function(r){if(!ver("6.9"))return r(null);
+    try{tg.CloudStorage.getItem(k,function(e,v){if(e||!v)return r(null);try{r(JSON.parse(v))}catch(x){r(null)}})}catch(x){r(null)}})};
+  api.cloudSet=function(k,v){return new Promise(function(r){if(!ver("6.9"))return r(false);
+    try{tg.CloudStorage.setItem(k,JSON.stringify(v),function(e){r(!e)})}catch(x){r(false)}})};
+  api.share=function(text,url){if(!active)return false;
+    try{tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));return true}catch(e){return false}};
+  function vp(){if(!active)return;var r=document.documentElement.style;
     r.setProperty("--vh",(tg.viewportStableHeight||tg.viewportHeight||innerHeight)+"px");
-    const sa=tg.contentSafeAreaInsets||tg.safeAreaInsets||{top:0,bottom:0};
+    var sa=tg.contentSafeAreaInsets||tg.safeAreaInsets||{top:0,bottom:0};
     r.setProperty("--st",(sa.top||0)+"px");r.setProperty("--sb",(sa.bottom||0)+"px");
     dispatchEvent(new Event("waink:viewport"))}
-  api.canFullscreen=()=>ver("8.0");
-  api.toggleFullscreen=()=>{if(!ver("8.0"))return;try{tg.isFullscreen?tg.exitFullscreen():tg.requestFullscreen()}catch(e){}};
+  api.canFullscreen=function(){return ver("8.0")};
+  api.toggleFullscreen=function(){if(!ver("8.0"))return;try{tg.isFullscreen?tg.exitFullscreen():tg.requestFullscreen()}catch(e){}};
   if(active){document.body.classList.add("in-tg");
     try{tg.ready();tg.expand()}catch(e){}
     try{if(ver("7.7"))tg.disableVerticalSwipes()}catch(e){}
     try{tg.setHeaderColor("#0b0713");tg.setBackgroundColor("#0b0713")}catch(e){}
     try{if(ver("7.10"))tg.setBottomBarColor("#0b0713")}catch(e){}
-    vp();try{tg.onEvent("viewportChanged",vp);tg.onEvent("fullscreenChanged",vp);tg.onEvent("safeAreaChanged",vp);tg.onEvent("contentSafeAreaChanged",vp)}catch(e){}}
+    vp();try{tg.onEvent("viewportChanged",vp);tg.onEvent("fullscreenChanged",vp);
+      tg.onEvent("safeAreaChanged",vp);tg.onEvent("contentSafeAreaChanged",vp)}catch(e){}}
   return api;
 })();
 
-/* ==================== приложение ==================== */
+/* ================= состояние ================= */
 const CFG={detMs:160,detScore:.45,size:224,ema:.35,lockConf:.55,lockFrames:5,demoMs:2200};
-function $(id){return document.getElementById(id)}
 const video=$("cam"),hud=$("hud"),ctx=hud.getContext("2d");
 const crop=document.createElement("canvas");crop.width=crop.height=CFG.size;
 const cctx=crop.getContext("2d",{willReadFrequently:true});
-let detector=null,classifier=null,labels=CAR_ROWS.map(r=>r[0]);
+let detector=null,classifier=null,labels=CAR_ROWS.map(function(r){return r[0]});
+let MODE="boot";
 let stream=null,facing="environment",running=false,busy=false;
 let ema=null,bestIdx=-1,stable=0,lastDet=0,carSince=0,box=null,audio=null,current=null;
 let soundOn=localStorage.getItem("waink_sound")!=="0";
-let bootKey="loading",bootVars=null;
+let bootKey="loadingLibs",bootVars=null,starting=false;
 const GKEY="waink_garage";
 
+/* ================= разбор меток и ТТХ ================= */
 function parseLabel(label){
   let s=String(label).trim(),body=null;
   const y=s.match(/(19|20)\d{2}$/),year=y?parseInt(y[0],10):null;
   if(y)s=s.slice(0,y.index).trim();
   for(const b of BODIES)if(s.endsWith(" "+b)){body=b;s=s.slice(0,-b.length-1).trim();break}
   if(!body)for(const b of BODIES){const i=s.indexOf(" "+b+" ");if(i>=0){body=b;s=(s.slice(0,i)+s.slice(i+b.length+1)).trim();break}}
-  const make=MAKES.find(m=>s.startsWith(m+" "))||s.split(" ")[0];
-  return {make,model:s.slice(make.length).trim(),body,year};
+  const make=MAKES.find(function(m){return s.startsWith(m+" ")})||s.split(" ")[0];
+  return {make:make,model:s.slice(make.length).trim(),body:body,year:year};
 }
-const ROW_BY_LABEL=new Map(CAR_ROWS.map(r=>[r[0],r]));
+const ROW_BY_LABEL=new Map(CAR_ROWS.map(function(r){return [r[0],r]}));
 const ALIAS={vw:"volkswagen",mercedes:"mercedes benz",chevy:"chevrolet","range rover":"land rover",maruti:"maruti suzuki"};
-const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-const canon=s=>{const n=norm(s);return ALIAS[n]||n};
-const toks=s=>norm(s).split(" ").filter(Boolean);
-function yr(s){const m=String(s||"").match(/(19|20)\d{2}/g);return m?[+m[0],m[1]?+m[1]:+m[0]]:null}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+function canon(s){var n=norm(s);return ALIAS[n]||n}
+function toks(s){return norm(s).split(" ").filter(Boolean)}
+function yr(s){var m=String(s||"").match(/(19|20)\d{2}/g);return m?[+m[0],m[1]?+m[1]:+m[0]]:null}
 function rowFor(label){
   if(ROW_BY_LABEL.has(label))return ROW_BY_LABEL.get(label);
-  const p=parseLabel(label),cm=canon(p.model?p.make:""),ct=toks(p.model||p.make),y=yr(p.year);
+  var p=parseLabel(label),cm=canon(p.model?p.make:""),ct=toks(p.model||p.make),y=yr(p.year);
   if(!ct.length)return [label];
-  let best=null;
+  var best=null;
   for(const row of CAR_ROWS){
-    const q=parseLabel(row[0]),dm=canon(q.make);
+    var q=parseLabel(row[0]),dm=canon(q.make);
     if(cm&&!(dm===cm||dm.includes(cm)||cm.includes(dm)))continue;
-    const dt=toks(q.model),inter=ct.filter(t=>dt.includes(t)).length;
+    var dt=toks(q.model),inter=ct.filter(function(x){return dt.includes(x)}).length;
     if(!inter)continue;
-    let sc=inter/Math.max(ct.length,dt.length);
-    const dr=yr(row[1])||[q.year,q.year];
+    var sc=inter/Math.max(ct.length,dt.length),dr=yr(row[1])||[q.year,q.year];
     if(y&&dr[0]&&y[0]<=dr[1]&&y[1]>=dr[0])sc+=.3;
     if(q.year&&y&&q.year>=y[0]&&q.year<=y[1])sc+=.2;
-    if(!best||sc>best.sc)best={row,sc};
+    if(!best||sc>best.sc)best={row:row,sc:sc};
   }
   return best&&best.sc>=.5?best.row:[label];
 }
-function engineText(s){
-  if(!s)return s;
-  return LANG==="en"?String(s).replace(/электро/g,"electric").replace(/кВт·ч/g,"kWh"):s;
-}
-function toast(m){const el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(el._h);el._h=setTimeout(()=>el.hidden=true,2600)}
+function engineText(s){if(!s)return s;return LANG==="en"?String(s).replace(/электро/g,"electric").replace(/кВт·ч/g,"kWh"):s}
+function toast(m){var el=$("toast");el.textContent=m;el.hidden=false;clearTimeout(el._h);el._h=setTimeout(function(){el.hidden=true},2600)}
 function beep(){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
-  const o=audio.createOscillator(),g=audio.createGain();o.type="square";
+  var o=audio.createOscillator(),g=audio.createGain();o.type="square";
   o.frequency.setValueAtTime(880,audio.currentTime);o.frequency.exponentialRampToValueAtTime(1760,audio.currentTime+.12);
   g.gain.setValueAtTime(.06,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
   o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.26)}catch(e){}}
 
-async function boot(){
-  $("linkUrl").textContent=new URL("./",location.href).href;
-  if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")$("httpsWarn").hidden=false;
-  if(typeof tf==="undefined"||typeof cocoSsd==="undefined"){$("fatal").hidden=false;$("intro").hidden=true;return}
-  try{
-    detector=await cocoSsd.load({base:"lite_mobilenet_v2"});
-    bootKey="detectorReady";$("bootStatus").textContent=t(bootKey);
-    try{
-      classifier=await tf.loadGraphModel("model/model.json");
-      const r=await fetch("model/labels.json",{cache:"no-store"});
-      if(r.ok)labels=await r.json();
-      const w=tf.zeros([1,CFG.size,CFG.size,3]);classifier.predict(w).dispose();w.dispose();
-    }catch(e){classifier=null}
-    $("mode").textContent=classifier?"NEURAL":"DEMO";
-    bootKey=classifier?"modelLoaded":"demoNoModel";bootVars=classifier?{n:labels.length}:null;
-    $("bootStatus").textContent=t(bootKey,bootVars);
-    $("startBtn").disabled=false;
-  }catch(e){bootKey="loadError";bootVars={e:e.message};$("bootStatus").textContent=t(bootKey,bootVars)}
-  syncGarage();
+/* ================= загрузчик библиотек ================= */
+const CDNS=["https://cdn.jsdelivr.net/npm/","https://fastly.jsdelivr.net/npm/","https://unpkg.com/","https://gcore.jsdelivr.net/npm/"];
+const LIBS={
+  tf:{label:"TensorFlow.js",path:"@tensorflow/tfjs@4.22.0/dist/tf.min.js",check:function(){return typeof tf!=="undefined"}},
+  det:{label:"COCO-SSD",path:"@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js",check:function(){return typeof cocoSsd!=="undefined"}}
+};
+let mirrorOffset=0,attempts=[];
+function hostOf(u){try{return new URL(u).host}catch(e){return u}}
+function logLine(txt,cls){var el=$("loadLog");el.hidden=false;var d=document.createElement("div");
+  d.className=cls||"";d.textContent=txt;el.appendChild(d);el.scrollTop=el.scrollHeight}
+function injectScript(url,ms){
+  return new Promise(function(res,rej){
+    var s=document.createElement("script"),done=false;
+    var to=setTimeout(function(){if(done)return;done=true;s.remove();rej(new Error("timeout"))},ms);
+    s.onload=function(){if(done)return;done=true;clearTimeout(to);res()};
+    s.onerror=function(){if(done)return;done=true;clearTimeout(to);s.remove();rej(new Error("network"))};
+    s.src=url;s.async=true;document.head.appendChild(s);
+  });
 }
+async function loadLib(key){
+  var L=LIBS[key];
+  if(L.check()){attempts.push({lib:L.label,host:"cache",ok:true});return true}
+  for(var i=0;i<CDNS.length;i++){
+    var base=CDNS[(i+mirrorOffset)%CDNS.length],url=base+L.path,host=hostOf(base);
+    logLine("→ "+L.label+" · "+host,"hit");
+    try{
+      await injectScript(url,12000);
+      if(L.check()){logLine("✓ "+L.label+" · "+host,"ok");attempts.push({lib:L.label,host:host,ok:true});return true}
+      logLine("✗ "+L.label+" · "+host+" — пустой ответ","bad");attempts.push({lib:L.label,host:host,ok:false});
+    }catch(e){logLine("✗ "+L.label+" · "+host+" — "+e.message,"bad");attempts.push({lib:L.label,host:host,ok:false})}
+  }
+  return false;
+}
+function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},ms)})])}
+function renderMode(){
+  var b=$("mode");
+  b.className="badge"+(MODE==="lite"?" lite":MODE==="offline"?" off":"");
+  b.textContent=MODE==="neural"?"NEURAL":MODE==="lite"?"LITE":MODE==="offline"?"OFFLINE":"DEMO";
+}
+function renderMirrors(){
+  var box=$("mirrorList");
+  if(!attempts.length){box.innerHTML="<div class='mRow'><span class='mn'>"+t("empty")+"</span></div>";return}
+  box.innerHTML=attempts.map(function(a){
+    return "<div class='mRow'><span class='mn'>"+a.lib+" · "+a.host+"</span><span class='mChip "+(a.ok?"ok":"bad")+"'>"+(a.ok?"OK":"FAIL")+"</span></div>";
+  }).join("");
+}
+async function initModels(okTf,okDet){
+  classifier=null;detector=null;
+  if(!okTf){
+    MODE="offline";renderMode();renderMirrors();$("recovery").hidden=false;
+    $("startBtn").disabled=true;bootKey="offlineNote";bootVars=null;
+    $("bootStatus").textContent=t(bootKey);
+    if(TGA.active)TGA.back(function(){$("recovery").hidden=true;TGA.backHide()});
+    return;
+  }
+  bootKey="detectorReady";$("bootStatus").textContent=t(bootKey);
+  try{
+    classifier=await withTimeout(tf.loadGraphModel("model/model.json"),25000);
+    var r=await fetch("model/labels.json",{cache:"no-store"});
+    if(r.ok)labels=await r.json();
+    var w=tf.zeros([1,CFG.size,CFG.size,3]);classifier.predict(w).dispose();w.dispose();
+    logLine("✓ model/ · "+labels.length+" классов","ok");
+  }catch(e){classifier=null;logLine("✗ model/ — "+e.message,"bad")}
+  if(okDet){
+    try{detector=await withTimeout(cocoSsd.load({base:"lite_mobilenet_v2"}),25000);logLine("✓ детектор автомобилей","ok")}
+    catch(e){detector=null;logLine("✗ детектор — "+e.message,"bad")}
+  }
+  MODE=classifier?(detector?"neural":"lite"):"demo";
+  renderMode();
+  $("recovery").hidden=true;TGA.backHide();
+  $("startBtn").disabled=false;
+  bootKey=MODE==="neural"?"modelLoaded":MODE==="lite"?"liteReady":"demoNoModel";
+  bootVars=MODE==="neural"?{n:labels.length}:null;
+  $("bootStatus").textContent=t(bootKey,bootVars);
+  setTimeout(function(){$("loadLog").hidden=true},900);
+}
+async function start(){
+  if(starting)return;starting=true;
+  $("retryBtn").disabled=true;$("startBtn").disabled=true;
+  attempts=[];$("loadLog").innerHTML="";$("loadLog").hidden=false;
+  bootKey="loadingLibs";bootVars=null;$("bootStatus").textContent=t(bootKey);
+  var okTf=await loadLib("tf");
+  var okDet=okTf?await loadLib("det"):false;
+  await initModels(okTf,okDet);
+  $("retryBtn").disabled=false;starting=false;
+}
+
+/* ================= камера и сканирование ================= */
 async function startCamera(){
   running=false;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showNoCam();return}
   try{
-    if(stream)stream.getTracks().forEach(x=>x.stop());
+    if(stream)stream.getTracks().forEach(function(x){x.stop()});
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}});
     video.srcObject=stream;await video.play();
     $("intro").hidden=true;$("app").hidden=false;$("noCam").hidden=true;$("shutter").disabled=false;
@@ -718,48 +777,52 @@ async function startCamera(){
   }catch(e){TGA.active?showNoCam():toast(t("noCameraAccess",{e:e.name}))}
 }
 function showNoCam(){$("intro").hidden=true;$("app").hidden=false;$("noCam").hidden=false;$("shutter").disabled=true;
-  TGA.notify("warning");TGA.back(()=>{$("app").hidden=true;$("intro").hidden=false;TGA.backHide()})}
+  TGA.notify("warning");TGA.back(function(){$("app").hidden=true;$("intro").hidden=false;TGA.backHide()})}
 function resizeHud(){hud.width=video.clientWidth||innerWidth;hud.height=video.clientHeight||innerHeight}
 addEventListener("resize",resizeHud);addEventListener("waink:viewport",resizeHud);
-function mapBox(b){const s=Math.max(hud.width/video.videoWidth,hud.height/video.videoHeight);
+function mapBox(b){var s=Math.max(hud.width/video.videoWidth,hud.height/video.videoHeight);
   return {x:b[0]*s+(hud.width-video.videoWidth*s)/2,y:b[1]*s+(hud.height-video.videoHeight*s)/2,w:b[2]*s,h:b[3]*s}}
 function drawHud(){
   ctx.clearRect(0,0,hud.width,hud.height);if(!box||!video.videoWidth)return;
-  const o=mapBox(box.bbox),c=Math.min(o.w,o.h)*.22,x=o.x,y=o.y,w=o.w,h=o.h;
+  var o=mapBox(box.bbox),c=Math.min(o.w,o.h)*.22,x=o.x,y=o.y,w=o.w,h=o.h;
   ctx.strokeStyle="#21e6ff";ctx.lineWidth=3;ctx.shadowColor="#21e6ff";ctx.shadowBlur=12;
-  const k=(px,py,dx,dy)=>{ctx.beginPath();ctx.moveTo(px+dx*c,py);ctx.lineTo(px,py);ctx.lineTo(px,py+dy*c);ctx.stroke()};
+  function k(px,py,dx,dy){ctx.beginPath();ctx.moveTo(px+dx*c,py);ctx.lineTo(px,py);ctx.lineTo(px,py+dy*c);ctx.stroke()}
   k(x,y,1,1);k(x+w,y,-1,1);k(x,y+h,1,-1);k(x+w,y+h,-1,-1);
-  const sy=y+(performance.now()/900%1)*h;
+  var sy=y+(performance.now()/900%1)*h;
   ctx.strokeStyle="#ff2e88";ctx.shadowColor="#ff2e88";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(x,sy);ctx.lineTo(x+w,sy);ctx.stroke();ctx.shadowBlur=0;
 }
+function fullFrameBox(w,h){return {bbox:[w*.05,h*.16,w*.9,h*.68],score:1,class:"car"}}
 async function loop(ts){
   if(!running)return;requestAnimationFrame(loop);drawHud();
   if(busy||ts-lastDet<CFG.detMs||!video.videoWidth)return;
   busy=true;lastDet=ts;
   try{
-    const preds=await detector.detect(video,5);
-    const cars=preds.filter(p=>["car","truck","bus"].includes(p.class)&&p.score>CFG.detScore);
-    if(!cars.length){box=null;carSince=0;ema=null;stable=0;setStatus(t("aim"),0)}
+    if(detector){
+      var preds=await detector.detect(video,5);
+      var cars=preds.filter(function(p){return ["car","truck","bus"].indexOf(p.class)>=0&&p.score>CFG.detScore});
+      if(!cars.length){box=null;carSince=0;ema=null;stable=0;setStatus(t("aim"),0);busy=false;return}
+      box=cars.sort(function(a,b){return b.bbox[2]*b.bbox[3]-a.bbox[2]*a.bbox[3]})[0];
+    }else{box=fullFrameBox(video.videoWidth,video.videoHeight)}
+    if(!carSince)carSince=ts;
+    if(classifier)await classify();
     else{
-      box=cars.sort((a,b)=>b.bbox[2]*b.bbox[3]-a.bbox[2]*a.bbox[3])[0];
-      if(!carSince)carSince=ts;
-      if(classifier)await classify();
-      else{setStatus(t("carInFrameDemo"),Math.min(1,(ts-carSince)/CFG.demoMs));
-        if(ts-carSince>CFG.demoMs){drawCrop(video,video.videoWidth,video.videoHeight);lockResult(Math.floor(Math.random()*labels.length),.99,true)}}
+      setStatus(t(MODE==="lite"?"aimLite":"carInFrameDemo"),Math.min(1,(ts-carSince)/CFG.demoMs));
+      if(ts-carSince>CFG.demoMs){drawCrop(video,video.videoWidth,video.videoHeight);
+        lockResult(Math.floor(Math.random()*labels.length),.99,true)}
     }
   }catch(e){}
   busy=false;
 }
-function drawCrop(src,vw,vh){let a=box.bbox,x=a[0],y=a[1],w=a[2],h=a[3];const px=w*.06,py=h*.06;
+function drawCrop(src,vw,vh){var a=box.bbox,x=a[0],y=a[1],w=a[2],h=a[3],px=w*.06,py=h*.06;
   x=Math.max(0,x-px);y=Math.max(0,y-py);w=Math.min(vw-x,w+2*px);h=Math.min(vh-y,h+2*py);
   cctx.drawImage(src,x,y,w,h,0,0,CFG.size,CFG.size)}
 async function classify(){
   drawCrop(video,video.videoWidth,video.videoHeight);
-  const ten=tf.browser.fromPixels(crop).toFloat().expandDims(0);
-  const out=classifier.predict(ten),probs=await out.data();ten.dispose();out.dispose();
-  ema=ema?ema.map((v,i)=>v*(1-CFG.ema)+probs[i]*CFG.ema):Array.from(probs);
-  let top=0;for(let i=1;i<ema.length;i++)if(ema[i]>ema[top])top=i;
+  var ten=tf.browser.fromPixels(crop).toFloat().expandDims(0);
+  var out=classifier.predict(ten),probs=await out.data();ten.dispose();out.dispose();
+  ema=ema?ema.map(function(v,i){return v*(1-CFG.ema)+probs[i]*CFG.ema}):Array.from(probs);
+  var top=0;for(var i=1;i<ema.length;i++)if(ema[i]>ema[top])top=i;
   stable=(top===bestIdx&&ema[top]>CFG.lockConf)?stable+1:0;bestIdx=top;
   setStatus(stable?t("scanning"):t("analyzing"),ema[top]);showCandidates();
   if(stable>=CFG.lockFrames)lockResult(top,ema[top],false);
@@ -767,58 +830,61 @@ async function classify(){
 function setStatus(txt,c){$("statusText").textContent=txt;$("confBar").style.width=Math.round(c*100)+"%"}
 function showCandidates(){
   if(!ema){$("cands").textContent="";return}
-  const idx=ema.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,3);
-  $("cands").innerHTML=idx.map(function(pair){const p=parseLabel(labels[pair[1]]);
+  var idx=ema.map(function(v,i){return [v,i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,3);
+  $("cands").innerHTML=idx.map(function(pair){var p=parseLabel(labels[pair[1]]);
     return "<span>"+(p.model?p.make+" "+p.model:p.make)+" <b>"+Math.round(pair[0]*100)+"%</b></span>"}).join("");
 }
 function renderCard(){
   if(!current)return;
-  const c=current,p=c.parsed,row=rowFor(c.label);
-  const exact=ROW_BY_LABEL.has(c.label),matched=row.length>1;
+  var c=current,p=c.parsed,row=rowFor(c.label);
+  var exact=ROW_BY_LABEL.has(c.label),matched=row.length>1;
   $("thumb").src=crop.toDataURL("image/jpeg",.7);
   $("cMake").textContent=(p.model?p.make:t("recognized")).toUpperCase();
   $("cModel").textContent=p.model||p.make;
-  $("cSub").textContent=[bodyRu(p.body),p.year?t("modelYear")+" "+p.year:null].filter(Boolean).join(" · ")||"—";
+  $("cSub").textContent=[bodyName(p.body),p.year?t("modelYear")+" "+p.year:null].filter(Boolean).join(" · ")||"—";
   $("cConf").textContent=c.demo?"DEMO":Math.round(c.conf*100)+"%";
-  const specs=[[t("specYears"),row[1]],[t("specEngine"),engineText(row[2])],
-    [t("specPower"),row[3]?row[3]+" "+t("hp"):null],
-    [t("specAccel"),row[4]?row[4]+" "+t("sec"):null],
-    [t("specTop"),row[5]?row[5]+" "+t("kmh"):null],
-    [t("specDrive"),row[6]],[t("specGear"),row[7]],[t("specBody"),bodyRu(p.body)]];
+  var specs=[[t("specYears"),row[1]],[t("specEngine"),engineText(row[2])],
+    [t("specPower"),row[3]?row[3]+" "+t("hp"):null],[t("specAccel"),row[4]?row[4]+" "+t("sec"):null],
+    [t("specTop"),row[5]?row[5]+" "+t("kmh"):null],[t("specDrive"),row[6]],[t("specGear"),row[7]],
+    [t("specBody"),bodyName(p.body)]];
   $("cSpecs").innerHTML=specs.map(function(s){return "<div><span>"+s[0]+"</span><b>"+(s[1]||t("nd"))+"</b></div>"}).join("");
-  $("cAlt").textContent=c.demo?t("demoAlt"):matched&&!exact?t("fuzzyAlt"):!matched?t("noSpecsAlt"):"";
-  const chip=$("srcChip");chip.textContent=c.demo?"DEMO":t("localModel");chip.className="srcChip "+(c.demo?"":"neural");
+  $("cAlt").textContent=c.demo?t("demoAlt"):MODE==="lite"?t("liteAlt"):matched&&!exact?t("fuzzyAlt"):!matched?t("noSpecsAlt"):"";
+  var chip=$("srcChip");
+  chip.textContent=c.demo?"DEMO":MODE==="lite"?t("liteModel"):t("localModel");
+  chip.className="srcChip "+(c.demo?"":MODE==="lite"?"lite":"neural");
 }
 function lockResult(idx,conf,demo){
   running=false;
-  const label=labels[idx];
-  current={label,demo,conf,carIdx:idx,parsed:parseLabel(label)};
-  renderCard();
-  $("card").hidden=false;beep();TGA.notify("success");
+  current={label:labels[idx],demo:demo,conf:conf,parsed:parseLabel(labels[idx])};
+  renderCard();$("card").hidden=false;beep();TGA.notify("success");
   if(TGA.active){TGA.main(t("scanAgain"),rescan);TGA.back(rescan)}
 }
-function resetScan(){ema=null;stable=0;bestIdx=-1;carSince=0;box=null;$("cands").textContent="";setStatus(t("aim"),0)}
+function resetScan(){ema=null;stable=0;bestIdx=-1;carSince=0;box=null;$("cands").textContent="";
+  setStatus(t(MODE==="lite"?"aimLite":"aim"),0)}
 function rescan(){$("card").hidden=true;resetScan();TGA.mainHide();TGA.backHide();
   if(!stream){$("app").hidden=true;$("intro").hidden=false;return}running=true;requestAnimationFrame(loop)}
+
+/* ================= гараж ================= */
 function garage(){try{return JSON.parse(localStorage.getItem(GKEY)||"[]")}catch(e){return []}}
 function persist(g){localStorage.setItem(GKEY,JSON.stringify(g.slice(0,24)))}
 async function syncGarage(){
-  if(!TGA.active)return;const cloud=await TGA.cloudGet("garage");if(!Array.isArray(cloud))return;
-  const local=garage(),seen=new Set(local.map(c=>c.label));let ch=false;
-  for(const c of cloud)if(c&&c.label&&!seen.has(c.label)){local.push({label:c.label,t:c.t||Date.now(),thumb:null});ch=true}
-  if(ch){local.sort((a,b)=>b.t-a.t);persist(local);renderGarage()}
+  if(!TGA.active)return;var cloud=await TGA.cloudGet("garage");if(!Array.isArray(cloud))return;
+  var local=garage(),seen=new Set(local.map(function(c){return c.label})),ch=false;
+  cloud.forEach(function(c){if(c&&c.label&&!seen.has(c.label)){local.push({label:c.label,t:c.t||Date.now(),thumb:null});ch=true}});
+  if(ch){local.sort(function(a,b){return b.t-a.t});persist(local);renderGarage()}
   $("syncBadge").textContent=t("syncTg");
 }
 async function pushGarage(){if(!TGA.active)return;
-  const ok=await TGA.cloudSet("garage",garage().map(c=>({label:c.label,t:c.t})));
+  var ok=await TGA.cloudSet("garage",garage().map(function(c){return {label:c.label,t:c.t}}));
   $("syncBadge").textContent=ok?t("syncTg"):t("syncLocal")}
 function saveCar(label,thumb){
-  const g=garage();if(g.some(c=>c.label===label))return toast(t("alreadyInGarage"));
-  g.unshift({label,thumb,t:Date.now()});persist(g);renderGarage();pushGarage();TGA.notify("success");toast(t("addedToGarage"))}
+  var g=garage();if(g.some(function(c){return c.label===label}))return toast(t("alreadyInGarage"));
+  g.unshift({label:label,thumb:thumb,t:Date.now()});persist(g);renderGarage();pushGarage();
+  TGA.notify("success");toast(t("addedToGarage"))}
 function renderGarage(){
-  const g=garage();$("gcount").textContent=g.length;
-  $("glist").innerHTML=g.map(function(c){const p=parseLabel(c.label);
-    const img=c.thumb?"<img src='"+c.thumb+"'>":"<div class='gph'>🚗</div>";
+  var g=garage();$("gcount").textContent=g.length;
+  $("glist").innerHTML=g.map(function(c){var p=parseLabel(c.label);
+    var img=c.thumb?"<img src='"+c.thumb+"'>":"<div class='gph'>🚗</div>";
     return "<div class='gitem'>"+img+"<div><b>"+(p.model?p.make+" "+p.model:p.make)+"</b><span>"+(p.year||"")+"</span></div></div>"}).join("")
     ||"<p class='empty'>"+t("garageEmpty")+"</p>";
   $("syncBadge").textContent=TGA.active?t("syncTg"):t("syncLocal");
@@ -828,79 +894,105 @@ function closeGarage(){$("garage").hidden=true;TGA.backHide();if(current&&!$("ca
 function openLang(){$("langPanel").hidden=false;TGA.select();if(TGA.active)TGA.back(closeLang)}
 function closeLang(){$("langPanel").hidden=true;TGA.backHide();if(current&&!$("card").hidden)TGA.back(rescan)}
 function shareResult(){
-  if(!current)return;const row=rowFor(current.label),url=new URL("./",location.href).href,p=current.parsed;
-  const car=p.model?p.make+" "+p.model:p.make;
-  const lines=[t("shareText",{car:car})];
-  const spec=[];if(row[3])spec.push(row[3]+" "+t("hp"));if(row[4])spec.push("0–100: "+row[4]+" "+t("sec"));
+  if(!current)return;var row=rowFor(current.label),url=new URL("./",location.href).href,p=current.parsed;
+  var car=p.model?p.make+" "+p.model:p.make,lines=[t("shareText",{car:car})],spec=[];
+  if(row[3])spec.push(row[3]+" "+t("hp"));if(row[4])spec.push("0–100: "+row[4]+" "+t("sec"));
   if(spec.length)lines.push("⚡ "+spec.join(" · "));
-  lines.push(t("shareCta"));
-  const text=lines.join("\n");
+  lines.push(t("shareCta"));var text=lines.join("\n");
   TGA.impact("light");
   if(TGA.active&&TGA.share(text,url))return;
-  if(navigator.share)navigator.share({text,url}).catch(()=>{});
-  else if(navigator.clipboard)navigator.clipboard.writeText(text+"\n"+url).then(()=>toast(t("copied")));
+  if(navigator.share)navigator.share({text:text,url:url}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text+"\n"+url).then(function(){toast(t("copied"))});
   else toast(t("shareUnavailable"))}
 function snapFrame(){
   if(!video.videoWidth)return toast(t("cameraNotReady"));TGA.impact("medium");
-  const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;
+  var c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;
   c.getContext("2d").drawImage(video,0,0);scanSource(c)}
 async function scanSource(c){
   running=false;
-  const preds=await detector.detect(c,5),cars=preds.filter(p=>["car","truck","bus"].includes(p.class));
-  if(!cars.length){toast(t("noCarFound"));if(stream){running=true;requestAnimationFrame(loop)}return}
-  box=cars.sort((a,b)=>b.bbox[2]*b.bbox[3]-a.bbox[2]*a.bbox[3])[0];
+  if(detector){
+    var preds=await detector.detect(c,5);
+    var cars=preds.filter(function(p){return ["car","truck","bus"].indexOf(p.class)>=0});
+    if(!cars.length){toast(t("noCarFound"));if(stream){running=true;requestAnimationFrame(loop)}return}
+    box=cars.sort(function(a,b){return b.bbox[2]*b.bbox[3]-a.bbox[2]*a.bbox[3]})[0];
+  }else{box={bbox:[0,0,c.width,c.height],score:1,class:"car"}}
   drawCrop(c,c.width,c.height);
   $("intro").hidden=true;$("app").hidden=false;$("noCam").hidden=true;
   if(!classifier)return lockResult(Math.floor(Math.random()*labels.length),.99,true);
-  const ten=tf.browser.fromPixels(crop).toFloat().expandDims(0),out=classifier.predict(ten),probs=await out.data();
+  var ten=tf.browser.fromPixels(crop).toFloat().expandDims(0),out=classifier.predict(ten),probs=await out.data();
   ten.dispose();out.dispose();
-  let top=0;for(let i=1;i<probs.length;i++)if(probs[i]>probs[top])top=i;
+  var top=0;for(var i=1;i<probs.length;i++)if(probs[i]>probs[top])top=i;
   ema=Array.from(probs);lockResult(top,probs[top],false)}
 function scanPhoto(file){
-  const img=new Image();
-  img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+  var img=new Image();
+  img.onload=function(){var c=document.createElement("canvas");c.width=img.width;c.height=img.height;
     c.getContext("2d").drawImage(img,0,0);URL.revokeObjectURL(img.src);scanSource(c)};
   img.src=URL.createObjectURL(file)}
 
-/* ==================== wiring ==================== */
+/* ================= язык ================= */
+function setLang(l,announce){
+  if(!I18N[l])return;LANG=l;
+  try{localStorage.setItem("waink_lang",l)}catch(e){}
+  document.documentElement.lang=l;document.title=t("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.dataset.i18n)});
+  $("buildStamp").textContent=t("buildPrefix")+" "+BUILD;
+  $("introLangBtn").textContent=t("languageBtn");$("langBtn").textContent=l.toUpperCase();
+  $("soundBtn").title=t("ttlSound");$("langBtn").title=t("ttlLang");$("fsBtn").title=t("ttlFs");
+  $("flip").title=t("ttlFlip");$("shutter").title=t("ttlShot");
+  document.querySelectorAll(".miniCapture").forEach(function(el){el.title=t("ttlNative")});
+  document.querySelectorAll(".langOpt").forEach(function(el){el.classList.toggle("active",el.dataset.lang===l)});
+  $("bootStatus").textContent=t(bootKey,bootVars);
+  if(!running)setStatus(t(MODE==="lite"?"aimLite":"aim"),0);
+  if(current)renderCard();
+  renderGarage();renderMirrors();
+  if(TGA.active&&current&&!$("card").hidden)TGA.main(t("scanAgain"),rescan);
+  if(announce){toast(l==="ru"?"Язык: Русский":"Language: English");TGA.notify("success")}
+}
+
+/* ================= wiring ================= */
 $("startBtn").disabled=true;
-$("startBtn").onclick=()=>{beep();startCamera()};
+$("startBtn").onclick=function(){beep();startCamera()};
 $("again").onclick=rescan;
-$("save").onclick=()=>current&&saveCar(current.label,$("thumb").src);
+$("save").onclick=function(){if(current)saveCar(current.label,$("thumb").src)};
 $("share").onclick=shareResult;
 $("shutter").onclick=snapFrame;
 $("soundBtn").textContent=soundOn?"🔊":"🔇";
-$("soundBtn").onclick=()=>{soundOn=!soundOn;localStorage.setItem("waink_sound",soundOn?"1":"0");
+$("soundBtn").onclick=function(){soundOn=!soundOn;localStorage.setItem("waink_sound",soundOn?"1":"0");
   $("soundBtn").textContent=soundOn?"🔊":"🔇";TGA.select();if(soundOn)beep()};
-$("flip").onclick=()=>{facing=facing==="environment"?"user":"environment";startCamera()};
+$("flip").onclick=function(){facing=facing==="environment"?"user":"environment";startCamera()};
 $("garageBtn").onclick=openGarage;
 $("gclose").onclick=closeGarage;
 $("langBtn").onclick=openLang;
 $("introLangBtn").onclick=openLang;
 $("langClose").onclick=closeLang;
-document.querySelectorAll(".langOpt").forEach(el=>{
-  const pick=()=>{setLang(el.dataset.lang,true);setTimeout(closeLang,220)};
+document.querySelectorAll(".langOpt").forEach(function(el){
+  function pick(){setLang(el.dataset.lang,true);setTimeout(closeLang,220)}
   el.onclick=pick;
-  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+  el.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
 });
-$("linkBtn").onclick=()=>{$("linkPanel").hidden=false;TGA.select();if(TGA.active)TGA.back(()=>$("linkPanel").hidden=true)};
-$("linkClose").onclick=()=>{$("linkPanel").hidden=true;TGA.backHide()};
-$("copyLink").onclick=()=>{const u=$("linkUrl").textContent;
-  const done=()=>{toast(t("urlCopied"));TGA.notify("success")};
-  if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>toast(t("copyManual")));else toast(t("copyManual"))};
-$("fatalRetry").onclick=()=>location.reload();
-$("file").onchange=e=>{if(e.target.files[0])scanPhoto(e.target.files[0]);e.target.value=""};
-["capture","capture2","capture3"].forEach(id=>{const el=$(id);
-  if(el)el.onchange=e=>{if(e.target.files[0])scanPhoto(e.target.files[0]);e.target.value=""}});
-$("garage").addEventListener("click",e=>{if(e.target===$("garage"))closeGarage()});
-$("card").addEventListener("click",e=>{if(e.target===$("card"))rescan()});
-$("langPanel").addEventListener("click",e=>{if(e.target===$("langPanel"))closeLang()});
-$("linkPanel").addEventListener("click",e=>{if(e.target===$("linkPanel")){$("linkPanel").hidden=true;TGA.backHide()}});
-if(TGA.canFullscreen()){$("fsBtn").hidden=false;$("fsBtn").onclick=()=>{TGA.toggleFullscreen();TGA.select()}}
+$("linkBtn").onclick=function(){$("linkUrl").textContent=new URL("./",location.href).href;
+  $("linkPanel").hidden=false;TGA.select();if(TGA.active)TGA.back(function(){$("linkPanel").hidden=true;TGA.backHide()})};
+$("linkClose").onclick=function(){$("linkPanel").hidden=true;TGA.backHide()};
+$("copyLink").onclick=function(){var u=$("linkUrl").textContent;
+  function done(){toast(t("urlCopied"));TGA.notify("success")}
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,function(){toast(t("copyManual"))});else toast(t("copyManual"))};
+$("retryBtn").onclick=function(){mirrorOffset=(mirrorOffset+1)%CDNS.length;$("recovery").hidden=true;TGA.backHide();start()};
+$("demoBtn").onclick=function(){MODE="demo";renderMode();$("recovery").hidden=true;TGA.backHide();
+  $("startBtn").disabled=false;bootKey="demoNoModel";bootVars=null;$("bootStatus").textContent=t(bootKey);
+  $("loadLog").hidden=true;TGA.notify("warning")};
+$("file").onchange=function(e){if(e.target.files[0])scanPhoto(e.target.files[0]);e.target.value=""};
+["capture","capture2","capture3"].forEach(function(id){var el=$(id);
+  if(el)el.onchange=function(e){if(e.target.files[0])scanPhoto(e.target.files[0]);e.target.value=""}});
+$("garage").addEventListener("click",function(e){if(e.target===$("garage"))closeGarage()});
+$("card").addEventListener("click",function(e){if(e.target===$("card"))rescan()});
+$("langPanel").addEventListener("click",function(e){if(e.target===$("langPanel"))closeLang()});
+$("linkPanel").addEventListener("click",function(e){if(e.target===$("linkPanel")){$("linkPanel").hidden=true;TGA.backHide()}});
+if(TGA.canFullscreen()){$("fsBtn").hidden=false;$("fsBtn").onclick=function(){TGA.toggleFullscreen();TGA.select()}}
+if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")$("httpsWarn").hidden=false;
+$("linkUrl").textContent=new URL("./",location.href).href;
 setLang(LANG,false);
-renderGarage();
+renderMode();renderGarage();renderMirrors();
+start();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" onload="boot()" onerror="boot()"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" onload="boot()" onerror="boot()"></script>
 </body>
   </html>
